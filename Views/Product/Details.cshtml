@@ -1,10 +1,14 @@
-﻿@model ShopTheThao.ViewModels.ProductDetailsViewModel
+@model ShopTheThao.ViewModels.ProductDetailsViewModel
 @{
     ViewBag.Title = Model.Product.Name;
     var vn = new System.Globalization.CultureInfo("vi-VN");
     var onSale = Model.Product.SalePrice.HasValue && Model.Product.SalePrice.Value < Model.Product.Price;
     var nowPrice = onSale ? Model.Product.SalePrice.Value : Model.Product.Price;
     var mainImg = Model.GalleryImages.Any() ? Model.GalleryImages.First() : "/Content/images/placeholder.jpg";
+    var variants = Model.Product.ProductVariants != null
+        ? Model.Product.ProductVariants.OrderBy(v => v.Id).ToList()
+        : new System.Collections.Generic.List<ShopTheThao.Models.ProductVariant>();
+    var firstVariant = variants.FirstOrDefault(v => v.Stock > 0) ?? variants.FirstOrDefault();
 }
 
 <div class="wrap py-4">
@@ -93,8 +97,9 @@
             <form action="@Url.Action("Add", "Cart")" method="post" id="addToCartForm">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="productId" value="@Model.Product.Id" />
-                <input type="hidden" name="size" id="selectedSize" value="@(Model.Sizes.FirstOrDefault() ?? "")" />
-                <input type="hidden" name="color" id="selectedColor" value="@(Model.Colors.FirstOrDefault() ?? "")" />
+                <input type="hidden" name="productVariantId" id="selectedProductVariantId" value="@(firstVariant != null ? firstVariant.Id : 0)" />
+                <input type="hidden" name="size" id="selectedSize" value="@(firstVariant != null ? firstVariant.Size : (Model.Sizes.FirstOrDefault() ?? ""))" />
+                <input type="hidden" name="color" id="selectedColor" value="@(firstVariant != null ? firstVariant.Color : (Model.Colors.FirstOrDefault() ?? ""))" />
 
                 <!-- 1. Kích thước (Size) -->
                 @if (Model.Sizes != null && Model.Sizes.Any())
@@ -148,17 +153,17 @@
 
                 <!-- Action CTA Buttons -->
                 <div class="d-flex flex-wrap gap-3 mb-4">
-                    <button type="submit" class="btn-outline-orange flex-grow-1 py-3">
+                    <button type="button" id="btnAddCartAjax" class="btn-outline-orange flex-grow-1 py-3">
                         <i class="bi bi-bag-plus"></i>
                         <span>Thêm vào giỏ hàng</span>
                     </button>
-                    <button type="submit" name="buyNow" value="true" class="btn-orange flex-grow-1 py-3">
+                    <button type="button" id="btnBuyNowAjax" class="btn-orange flex-grow-1 py-3" data-checkout-url="@Url.Action("Index", "Checkout")">
                         <span>Mua ngay</span>
                         <i class="bi bi-arrow-up-right"></i>
                     </button>
-                    <a href="@Url.Action("Add", "Wishlist", new { productId = Model.Product.Id })" class="action-icon-btn" style="width: 48px; height: 48px;" title="Lưu vào yêu thích" aria-label="Lưu vào yêu thích">
+                    <button type="button" class="action-icon-btn btn-wish" style="width: 48px; height: 48px;" title="Lưu vào yêu thích" aria-label="Lưu vào yêu thích" onclick="toggleWishlistIcon(@Model.Product.Id, this)">
                         <i class="bi bi-heart"></i>
-                    </a>
+                    </button>
                 </div>
             </form>
 
@@ -370,3 +375,20 @@
         </div>
     </div>
 </div>
+
+@section scripts {
+    <script>
+        window.productVariantsData = [
+            @for (int i = 0; i < variants.Count; i++)
+            {
+                var v = variants[i];
+                @Html.Raw(string.Format("{{ id: {0}, size: '{1}', color: '{2}', stock: {3} }}{4}",
+                    v.Id,
+                    HttpUtility.JavaScriptStringEncode(v.Size ?? ""),
+                    HttpUtility.JavaScriptStringEncode(v.Color ?? ""),
+                    v.Stock,
+                    i < variants.Count - 1 ? "," : ""))
+            }
+        ];
+    </script>
+}

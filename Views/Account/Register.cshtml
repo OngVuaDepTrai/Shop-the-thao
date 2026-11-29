@@ -1,42 +1,68 @@
-﻿@model ShopTheThao.ViewModels.RegisterViewModel
+@model ShopTheThao.ViewModels.RegisterViewModel
 @{ ViewBag.Title = "Đăng ký"; Layout = "~/Views/Shared/_AuthLayout.cshtml"; }
 
 <div class="auth-card">
-    <h2>Tạo tài khoản</h2>
-    <p class="sub">Chỉ mất 30 giây để bắt đầu</p>
+    <span class="eyebrow mb-1">Gia nhập SportHub</span>
+    <h2>Tạo tài khoản mới</h2>
+    <p class="sub">Đăng ký hội viên để tích điểm, lưu yêu thích và nhận ưu đãi</p>
 
     @using (Html.BeginForm("Register", "Account", FormMethod.Post))
     {
         @Html.AntiForgeryToken()
         @Html.ValidationSummary(true)
 
-        <div class="input-ico">
-            <i class="bi bi-person"></i>
-            @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Họ và tên" })
+        <div class="auth-field">
+            <label class="auth-label" for="FullName">Họ và tên</label>
+            <div class="input-ico">
+                <i class="bi bi-person" aria-hidden="true"></i>
+                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Nguyễn Văn A", autocomplete = "name" })
+            </div>
             @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger" })
         </div>
-        <div class="input-ico">
-            <i class="bi bi-envelope"></i>
-            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Email" })
+
+        <div class="auth-field">
+            <label class="auth-label" for="Email">Địa chỉ Email</label>
+            <div class="input-ico">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "email@sporthub.vn", autocomplete = "email" })
+            </div>
             @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
         </div>
-        <div class="input-ico">
-            <i class="bi bi-telephone"></i>
-            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", placeholder = "Số điện thoại" })
+
+        <div class="auth-field">
+            <label class="auth-label" for="Phone">Số điện thoại</label>
+            <div class="input-ico">
+                <i class="bi bi-telephone" aria-hidden="true"></i>
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", placeholder = "090x xxx xxx", autocomplete = "tel" })
+            </div>
             @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
         </div>
-        <div class="input-ico">
-            <i class="bi bi-lock"></i>
-            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Mật khẩu (tối thiểu 6 ký tự)" })
+
+        <div class="auth-field">
+            <label class="auth-label" for="Password">Mật khẩu</label>
+            <div class="input-ico">
+                <i class="bi bi-lock" aria-hidden="true"></i>
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Tối thiểu 6 ký tự", autocomplete = "new-password" })
+            </div>
             @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
         </div>
-        <div class="input-ico">
-            <i class="bi bi-shield-lock"></i>
-            @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Nhập lại mật khẩu" })
+
+        <div class="auth-field">
+            <label class="auth-label" for="ConfirmPassword">Xác nhận mật khẩu</label>
+            <div class="input-ico">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Nhập lại mật khẩu", autocomplete = "new-password" })
+            </div>
             @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger" })
         </div>
 
-        <button class="btn btn-orange w-100 py-2 mt-2">Đăng ký</button>
+        <button type="submit" class="btn-orange w-100 py-2 mt-2">
+            <span>Tạo tài khoản</span>
+            <i class="bi bi-arrow-right"></i>
+        </button>
     }
-    <p class="text-center mt-4 mb-0">Đã có tài khoản? <a href="@Url.Action("Login")"><b>Đăng nhập</b></a></p>
+
+    <p class="text-center mt-4 mb-0 small text-muted">
+        Đã có tài khoản? <a href="@Url.Action("Login")" class="fw-semibold text-orange text-decoration-underline">Đăng nhập ngay</a>
+    </p>
 </div>

@@ -1,4 +1,4 @@
-﻿@model ShopTheThao.ViewModels.HomeViewModel
+@model ShopTheThao.ViewModels.HomeViewModel
 @{
     ViewBag.Title = "Trang chủ";
     var vn = new System.Globalization.CultureInfo("vi-VN");
@@ -77,8 +77,32 @@
     <!-- 2. Editorial Philosophy Statement -->
     <section class="editorial-philosophy" id="philosophy">
         <div class="editorial-philosophy-grid">
-            <div class="editorial-philosophy-label">
-                TRIẾT LÝ THIẾT KẾ
+            <div class="d-flex flex-column justify-content-between gap-4">
+                <div>
+                    <div class="editorial-philosophy-label mb-3">
+                        TRIẾT LÝ THIẾT KẾ
+                    </div>
+                    <div style="width: 44px; height: 2px; background: var(--orange);"></div>
+                </div>
+                <div class="d-flex flex-column gap-2 small" style="color: var(--text-muted);">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold text-orange">01</span>
+                        <span>100% chính hãng, đầy đủ tem bảo hành</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold text-orange">02</span>
+                        <span>Phom chuẩn công thái học bàn chân Việt</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold text-orange">03</span>
+                        <span>Đổi size tận nơi miễn phí trong 7 ngày</span>
+                    </div>
+                </div>
+                <div>
+                    <a href="@Url.Action("About", "Home")" class="small fw-semibold text-uppercase text-decoration-none" style="letter-spacing: 0.1em; color: var(--text);">
+                        Đọc câu chuyện SportHub <i class="bi bi-arrow-up-right text-orange ms-1"></i>
+                    </a>
+                </div>
             </div>
             <div>
                 <h2 class="philosophy-quote">

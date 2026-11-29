@@ -1,13 +1,11 @@
-﻿<!DOCTYPE html>
-<html>
-<head>
-    <meta name="viewport" content="width=device-width" />
-    <title>Error</title>
-</head>
-<body>
-    <hgroup>
-        <h1>Error.</h1>
-        <h2>An error occurred while processing your request.</h2>
-    </hgroup>
-</body>
-</html>
+@{
+    ViewBag.Title = "Đã xảy ra lỗi";
+}
+<div class="wrap py-5">
+    <div class="bg-surface border rounded-3 p-5 text-center mx-auto" style="max-width: 560px; border-color: var(--line-border) !important;">
+        <i class="bi bi-exclamation-circle text-orange" style="font-size: 3rem;"></i>
+        <h2 class="editorial-heading mt-3 mb-2">Đã xảy ra lỗi</h2>
+        <p class="text-muted mb-4">Yêu cầu của bạn tạm thời không thể xử lý. Vui lòng thử lại hoặc quay về trang chủ SportHub.</p>
+        <a href="@Url.Action("Index", "Home")" class="btn-orange">Quay về trang chủ</a>
+    </div>
+</div>

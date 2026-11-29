@@ -1,0 +1,95 @@
+﻿@model ShopTheThao.Models.Order
+@using ShopTheThao.Helpers
+@{
+    ViewBag.Title = "Chi tiết đơn #" + Model.Id;
+    string[] steps = { "Pending", "Confirmed", "Shipping", "Completed" };
+    int current = System.Array.IndexOf(steps, Model.Status);
+    var reviewed = (List<int>)ViewBag.Reviewed;
+}
+<link href="~/Content/css/cart.css" rel="stylesheet" />
+
+<div class="wrap py-4">
+    <h2 class="shop-title">Đơn hàng #@Model.Id</h2>
+
+    @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+    <div class="shop-box mb-3">
+        @if (Model.Status == "Cancelled")
+        {
+            <span class="status-badge st-Cancelled">Đơn hàng đã bị hủy</span>
+        }
+        else
+        {
+            <div class="d-flex text-center">
+                @for (int i = 0; i < steps.Length; i++)
+                {
+                    <div class="flex-fill">
+                        <div class="step-dot @(i <= current ? "on" : "")">@(i + 1)</div>
+                        <small class="@(i <= current ? "fw-bold" : "text-muted")">@CartHelper.StatusLabel(steps[i])</small>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="shop-box">
+                <h5 class="mb-2">Sản phẩm</h5>
+                @foreach (var it in Model.OrderItems)
+                {
+                    <div class="cart-row d-block">
+                        <div class="d-flex justify-content-between">
+                            <span>
+                                <a class="text-decoration-none" href="@Url.Action("Details", "Product", new { id = it.ProductId })">@it.ProductName</a>
+                                <span class="text-muted small">(@CartHelper.VariantLabel(it.Size, it.Color)) × @it.Quantity</span>
+                            </span>
+                            <span>@((it.UnitPrice * it.Quantity).ToString("N0")) ₫</span>
+                        </div>
+
+                        @if (Model.Status == "Completed" && !reviewed.Contains(it.ProductId))
+                        {
+                            using (Html.BeginForm("Review", "Order", FormMethod.Post, new { @class = "mt-2" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="orderId" value="@Model.Id" />
+                                <input type="hidden" name="productId" value="@it.ProductId" />
+                                <div class="d-flex gap-2">
+                                    <select name="rating" class="form-select form-select-sm" style="width:110px">
+                                        @for (int s = 5; s >= 1; s--) { <option value="@s">@s sao</option> }
+                                    </select>
+                                    <input name="comment" class="form-control form-control-sm" placeholder="Nhận xét của bạn..." />
+                                    <button class="btn btn-sm btn-outline-orange" type="submit">Đánh giá</button>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="shop-box">
+                <h5>Thông tin nhận hàng</h5>
+                <p class="mb-1"><strong>@Model.ReceiverName</strong> – @Model.Phone</p>
+                <p class="mb-1">@Model.Address</p>
+                <p class="mb-1">Ngày đặt: @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                <p class="mb-1">Thanh toán: @(Model.PaymentMethod == "Transfer" ? "Chuyển khoản" : "COD")</p>
+                <hr />
+                <div class="sum-line"><span>Tạm tính</span><span>@((Model.Total + Model.DiscountAmount).ToString("N0")) ₫</span></div>
+                <div class="sum-line"><span>Giảm giá @(Model.CouponCode != null ? "(" + Model.CouponCode + ")" : "")</span><span>-@Model.DiscountAmount.ToString("N0") ₫</span></div>
+                <div class="sum-line sum-total"><span>Tổng</span><span class="price-now">@Model.Total.ToString("N0") ₫</span></div>
+
+                @if (Model.Status == "Pending")
+                {
+                    using (Html.BeginForm("Cancel", "Order", new { id = Model.Id }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger w-100 mt-3" onclick="return confirm('Hủy đơn hàng này?')">Hủy đơn</button>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+    <a href="@Url.Action("History")" class="btn btn-link mt-3">← Về lịch sử đơn hàng</a>
+</div>

@@ -1,4 +1,4 @@
-﻿@using ShopTheThao.Helpers
+@using ShopTheThao.Helpers
 
 <!-- Top Editorial Bar -->
 <div class="top-notice-bar d-none d-md-block">
@@ -70,6 +70,7 @@
 
                 <a class="action-icon-btn" href="@Url.Action("Index", "Cart")" title="Giỏ hàng" aria-label="Giỏ hàng">
                     <i class="bi bi-bag"></i>
+                    <span id="cart-count" class="cart-count-pill">@Html.Action("Badge", "Cart")</span>
                 </a>
 
                 @if (User.Identity.IsAuthenticated)

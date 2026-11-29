@@ -1,0 +1,69 @@
+﻿@model ShopTheThao.ViewModels.CheckoutViewModel
+@using ShopTheThao.Helpers
+@{ ViewBag.Title = "Thanh toán"; }
+<link href="~/Content/css/cart.css" rel="stylesheet" />
+
+<div class="wrap py-4">
+    <h2 class="shop-title">Thanh toán</h2>
+
+    @using (Html.BeginForm("Index", "Checkout", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="shop-box">
+                    <h5 class="mb-3">Thông tin giao hàng</h5>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.ReceiverName, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.ReceiverName, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.ReceiverName, "", new { @class = "cart-msg" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Phone, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "cart-msg" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Address, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.Address, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Address, "", new { @class = "cart-msg" })
+                    </div>
+
+                    <h5 class="mt-4 mb-2">Phương thức thanh toán</h5>
+                    <div class="form-check">
+                        @Html.RadioButtonFor(m => m.PaymentMethod, "COD", new { @class = "form-check-input", id = "pm-cod" })
+                        <label class="form-check-label" for="pm-cod">Thanh toán khi nhận hàng (COD)</label>
+                    </div>
+                    <div class="form-check">
+                        @Html.RadioButtonFor(m => m.PaymentMethod, "Transfer", new { @class = "form-check-input", id = "pm-bank" })
+                        <label class="form-check-label" for="pm-bank">Chuyển khoản ngân hàng</label>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.PaymentMethod, "", new { @class = "cart-msg" })
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="shop-box">
+                    <h5 class="mb-3">Đơn hàng của bạn</h5>
+                    @foreach (var item in Model.Items)
+                    {
+                        var p = item.ProductVariant.Product;
+                        <div class="sum-line small">
+                            <span>@p.Name <span class="text-muted">(@CartHelper.VariantLabel(item.ProductVariant.Size, item.ProductVariant.Color)) × @item.Quantity</span></span>
+                            <span>@((CartHelper.UnitPrice(p) * item.Quantity).ToString("N0")) ₫</span>
+                        </div>
+                    }
+                    <hr />
+                    <div class="sum-line"><span>Tạm tính</span><span>@Model.Subtotal.ToString("N0") ₫</span></div>
+                    <div class="sum-line"><span>Giảm giá @(Model.CouponCode != null ? "(" + Model.CouponCode + ")" : "")</span><span>-@Model.Discount.ToString("N0") ₫</span></div>
+                    <hr />
+                    <div class="sum-line sum-total"><span>Tổng cộng</span><span class="price-now">@Model.Total.ToString("N0") ₫</span></div>
+                    <button type="submit" class="btn btn-orange w-100 mt-3">Xác nhận đặt hàng</button>
+                    <a href="@Url.Action("Index", "Cart")" class="btn btn-link w-100">← Quay lại giỏ hàng</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

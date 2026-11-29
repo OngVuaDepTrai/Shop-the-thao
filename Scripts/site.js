@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 4. Variant selectors (Size & Color)
     initVariantSelectors();
+
+    // 5. Connect Add to Cart & Buy Now buttons with CartController (AJAX)
+    initProductCartActions();
 });
 
 // Quantity controls
@@ -116,5 +119,77 @@ function initVariantSelectors() {
             }
         });
     });
+}
+
+// Resolve ProductVariantId from selected size & color and call CartController (AJAX)
+function resolveSelectedVariantId() {
+    var variants = window.productVariantsData || [];
+    var sizeVal = (document.getElementById('selectedSize') || {}).value || '';
+    var colorVal = (document.getElementById('selectedColor') || {}).value || '';
+
+    var matched = variants.find(function (v) {
+        return (!sizeVal || v.size === sizeVal) && (!colorVal || v.color === colorVal) && v.stock > 0;
+    });
+    if (!matched) {
+        matched = variants.find(function (v) {
+            return (!sizeVal || v.size === sizeVal) && v.stock > 0;
+        }) || variants.find(function (v) { return v.stock > 0; }) || variants[0];
+    }
+
+    var hiddenVar = document.getElementById('selectedProductVariantId');
+    var id = matched ? matched.id : (hiddenVar ? parseInt(hiddenVar.value, 10) : 0);
+    if (hiddenVar && id) hiddenVar.value = id;
+    return id;
+}
+
+function initProductCartActions() {
+    var btnAdd = document.getElementById('btnAddCartAjax');
+    var btnBuyNow = document.getElementById('btnBuyNowAjax');
+    var qtyInput = document.querySelector('#addToCartForm .qty-input');
+
+    if (btnAdd) {
+        btnAdd.addEventListener('click', function () {
+            var variantId = resolveSelectedVariantId();
+            var qty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
+            if (!variantId) {
+                alert('Sản phẩm hiện chưa có phân loại còn hàng.');
+                return;
+            }
+            if (typeof addToCart === 'function') {
+                addToCart(variantId, qty);
+            }
+        });
+    }
+
+    if (btnBuyNow) {
+        btnBuyNow.addEventListener('click', async function () {
+            var variantId = resolveSelectedVariantId();
+            var qty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
+            var checkoutUrl = this.getAttribute('data-checkout-url') || '/Checkout';
+            if (!variantId) {
+                alert('Sản phẩm hiện chưa có phân loại còn hàng.');
+                return;
+            }
+            if (typeof postJson === 'function') {
+                var r = await postJson('/Cart/Add', { productVariantId: variantId, quantity: qty });
+                if (!r) return;
+                if (r.success) {
+                    if (typeof setCount === 'function') setCount(r.count);
+                    window.location.href = checkoutUrl;
+                } else {
+                    alert(r.message || 'Không thể thêm vào giỏ hàng.');
+                }
+            }
+        });
+    }
+}
+
+async function toggleWishlistIcon(productId, btn) {
+    if (typeof postJson !== 'function') return;
+    var r = await postJson('/Wishlist/Toggle', { productId: productId });
+    if (r && r.success && btn) {
+        btn.classList.toggle('active', r.added);
+        btn.innerHTML = r.added ? '<i class="bi bi-heart-fill"></i>' : '<i class="bi bi-heart"></i>';
+    }
 }
 

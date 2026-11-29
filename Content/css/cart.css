@@ -1,0 +1,161 @@
+/* Giao diện giỏ hàng / thanh toán / đơn hàng - đồng bộ Editorial Light Theme (tam-cu) */
+.shop-box {
+    background: var(--card);
+    border: 1px solid var(--line-border, var(--line));
+    border-radius: var(--radius);
+    padding: 1.4rem 1.6rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.shop-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+}
+
+.cart-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.cart-row:last-child {
+    border-bottom: 0;
+}
+
+.cart-thumb {
+    width: 78px;
+    height: 78px;
+    border-radius: 10px;
+    background: var(--bg-stone, var(--orange-light));
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--orange);
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+}
+
+.cart-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.cart-info .name {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.cart-info .name:hover {
+    color: var(--orange);
+}
+
+.cart-info .variant {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.price-now {
+    color: var(--orange);
+    font-weight: 700;
+}
+
+.qty-box {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--line-border, var(--line));
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface, #fff);
+}
+
+.qty-box button {
+    border: 0;
+    background: var(--bg-stone, var(--orange-light));
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    font-weight: 700;
+    transition: all .2s ease;
+}
+
+.qty-box button:hover {
+    background: var(--orange);
+    color: #fff;
+}
+
+.qty-box span {
+    min-width: 38px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.sum-line {
+    display: flex;
+    justify-content: space-between;
+    padding: .3rem 0;
+}
+
+.sum-total {
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.status-badge {
+    padding: .3rem .75rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    background: var(--orange-light);
+    color: var(--orange-dark);
+}
+
+.st-Completed {
+    background: rgba(22, 163, 74, .12);
+    color: #15803D;
+}
+
+.st-Cancelled {
+    background: rgba(220, 38, 38, .12);
+    color: #B91C1C;
+}
+
+.st-Shipping, .st-Confirmed {
+    background: rgba(217, 119, 6, .14);
+    color: #B45309;
+}
+
+.step-dot {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    border-radius: 50%;
+    margin: 0 auto .35rem;
+    color: var(--muted);
+    font-weight: 700;
+    background: var(--bg-stone, var(--line));
+    border: 1px solid var(--line-border, var(--line));
+}
+
+.step-dot.on {
+    background: var(--orange);
+    color: #fff;
+    border-color: var(--orange);
+}
+
+.btn-wish.active {
+    background: var(--orange);
+    color: #fff;
+    border-color: var(--orange);
+}
+
+.cart-msg {
+    color: #DC2626;
+    font-size: .85rem;
+    margin-top: .35rem;
+}

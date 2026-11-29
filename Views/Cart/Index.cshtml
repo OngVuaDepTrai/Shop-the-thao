@@ -1,0 +1,88 @@
+﻿@model List<ShopTheThao.Models.CartItem>
+@using ShopTheThao.Helpers
+@{
+    ViewBag.Title = "Giỏ hàng";
+    var s = (CartSummary)ViewBag.Summary;
+}
+<link href="~/Content/css/cart.css" rel="stylesheet" />
+@Html.AntiForgeryToken()
+
+<div class="wrap py-4">
+    <h2 class="shop-title">Giỏ hàng của bạn</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="shop-box text-center py-5">
+            <i class="bi bi-cart-x fs-1 text-orange"></i>
+            <p class="my-3">Giỏ hàng đang trống.</p>
+            <a href="@Url.Action("Index", "Product")" class="btn btn-orange">Tiếp tục mua sắm</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="shop-box">
+                    @foreach (var item in Model)
+                    {
+                        var p = item.ProductVariant.Product;
+                        var price = CartHelper.UnitPrice(p);
+                        var img = ProductImage.For(p);
+                        <div class="cart-row">
+                            @if (!string.IsNullOrEmpty(img))
+                            {
+                                <img class="cart-thumb" src="@img" alt="@p.Name" />
+                            }
+                            else
+                            {
+                                <div class="cart-thumb"><i class="bi bi-trophy-fill"></i></div>
+                            }
+                            <div class="cart-info">
+                                <a class="name text-decoration-none" href="@Url.Action("Details", "Product", new { id = p.Id })">@p.Name</a>
+                                <div class="variant">@CartHelper.VariantLabel(item.ProductVariant.Size, item.ProductVariant.Color)</div>
+                                <div class="price-now">@price.ToString("N0") ₫</div>
+                            </div>
+                            <div class="qty-box">
+                                <button type="button" onclick="updateQty(@item.Id, @(item.Quantity - 1))">−</button>
+                                <span>@item.Quantity</span>
+                                <button type="button" onclick="updateQty(@item.Id, @(item.Quantity + 1))">+</button>
+                            </div>
+                            <div class="fw-bold text-end d-none d-sm-block" style="min-width:110px">@((price * item.Quantity).ToString("N0")) ₫</div>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeItem(@item.Id)" title="Xóa"><i class="bi bi-trash"></i></button>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="shop-box">
+                    <h5 class="mb-3">Tóm tắt đơn hàng</h5>
+
+                    @if (s.Coupon != null)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span>Mã giảm giá: <strong class="text-orange">@s.CouponCode</strong></span>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeCoupon()">Bỏ mã</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="input-group">
+                            <input type="text" id="coupon-code" class="form-control" placeholder="Nhập mã giảm giá" />
+                            <button type="button" class="btn btn-outline-orange" onclick="applyCoupon()">Áp dụng</button>
+                        </div>
+                        <div id="coupon-msg" class="cart-msg mb-3"></div>
+                    }
+
+                    <div class="sum-line"><span>Tạm tính</span><span>@s.Subtotal.ToString("N0") ₫</span></div>
+                    <div class="sum-line"><span>Giảm giá</span><span>-@s.Discount.ToString("N0") ₫</span></div>
+                    <hr />
+                    <div class="sum-line sum-total"><span>Tổng cộng</span><span class="price-now">@s.Total.ToString("N0") ₫</span></div>
+
+                    <a href="@Url.Action("Index", "Checkout")" class="btn btn-orange w-100 mt-3">Tiến hành thanh toán</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@section scripts { <script src="~/Scripts/cart.js"></script> }

@@ -1,4 +1,4 @@
-﻿@charset "UTF-8";
+@charset "UTF-8";
 /* ==========================================================================
    SPORTHUB — EDITORIAL PERFORMANCE & LUXURY E-COMMERCE DESIGN SYSTEM
    Crafted following UI/UX Pro Max & AUREL Editorial Direction
@@ -31,6 +31,7 @@
 
     --text: #1C1410;                /* Deep espresso primary text (15:1 contrast) */
     --text-muted: #6E6259;          /* Neutral warm stone secondary text */
+    --muted: #6E6259;               /* Alias cho cart.css & auth.css */
     --text-light: #F7F2EB;
     --text-light-muted: #B8ABA0;
 
@@ -225,6 +226,8 @@ a:hover {
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .btn-orange:hover,
@@ -249,6 +252,8 @@ a:hover {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .btn-outline-orange:hover,
@@ -319,7 +324,7 @@ a:hover {
 
 .brand-logo {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.55rem;
+    font-size: 1.5rem;
     font-weight: 700;
     color: var(--text) !important;
     display: inline-flex;
@@ -327,6 +332,8 @@ a:hover {
     gap: 0.5rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .brand-logo-dot {
@@ -341,16 +348,19 @@ a:hover {
 .header-nav {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    flex-wrap: nowrap;
+    gap: 0.15rem;
 }
 
 .header-nav .nav-link {
     color: var(--text-muted);
     font-weight: 500;
-    font-size: 0.88rem;
-    padding: 0.5rem 1rem;
+    font-size: 0.86rem;
+    padding: 0.48rem 0.8rem;
     border-radius: var(--radius-pill);
     letter-spacing: 0.01em;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.2s ease;
 }
 
@@ -365,13 +375,13 @@ a:hover {
 }
 
 .header-search input {
-    width: 230px;
-    padding: 0.5rem 1rem 0.5rem 2.35rem;
+    width: 195px;
+    padding: 0.48rem 0.9rem 0.48rem 2.25rem;
     border-radius: var(--radius-pill);
     border: 1px solid var(--line-border);
     background: #FFFFFF;
     color: var(--text);
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     transition: all 0.25s ease;
 }
 
@@ -380,10 +390,25 @@ a:hover {
 }
 
 .header-search input:focus {
-    width: 270px;
+    width: 235px;
     outline: none;
     border-color: var(--text);
     box-shadow: none;
+}
+
+@media (max-width: 1200px) {
+    .header-nav .nav-link {
+        padding: 0.44rem 0.62rem;
+        font-size: 0.82rem;
+    }
+
+    .header-search input {
+        width: 150px;
+    }
+
+    .header-search input:focus {
+        width: 185px;
+    }
 }
 
 .header-search i {
@@ -1198,4 +1223,26 @@ a:hover {
         grid-template-columns: 1fr;
         gap: 1.75rem;
     }
+}
+
+/* Header Cart Badge */
+.action-icon-btn {
+    position: relative;
+}
+
+.cart-count-pill {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--orange);
+    color: #FFFFFF;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 19px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
 }
