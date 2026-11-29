@@ -1,0 +1,28 @@
+@model ShopTheThao.Models.Order
+@{ ViewBag.Title = "Đặt hàng thành công"; }
+<link href="~/Content/css/cart.css" rel="stylesheet" />
+
+<div class="wrap py-5">
+    <div class="shop-box text-center mx-auto" style="max-width:580px">
+        <i class="bi bi-check-circle-fill text-orange" style="font-size:3.5rem"></i>
+        <h2 class="mt-2">Đặt hàng thành công!</h2>
+        <p class="mb-1">Mã đơn hàng: <strong>#@Model.Id</strong></p>
+        <p>Tổng thanh toán: <strong class="price-now">@Model.Total.ToString("N0") ₫</strong></p>
+
+        @if (Model.PaymentMethod == "Transfer")
+        {
+            <div class="alert alert-orange text-start">
+                Vui lòng chuyển khoản theo thông tin sau:<br />
+                Ngân hàng: ........ &nbsp;|&nbsp; Số tài khoản: ........ &nbsp;|&nbsp; Chủ tài khoản: ........<br />
+                Nội dung chuyển khoản: <strong>DH@(Model.Id)</strong>
+            </div>
+        }
+        else
+        {
+            <p>Bạn sẽ thanh toán khi nhận hàng (COD).</p>
+        }
+
+        <a href="@Url.Action("Details", "Order", new { id = Model.Id })" class="btn btn-orange">Xem đơn hàng</a>
+        <a href="@Url.Action("Index", "Product")" class="btn btn-outline-orange">Tiếp tục mua sắm</a>
+    </div>
+</div>

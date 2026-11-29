@@ -137,6 +137,13 @@
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\ProfileController.cs" />
+    <Compile Include="Controllers\CartController.cs" />
+<Compile Include="Controllers\CheckoutController.cs" />
+<Compile Include="Controllers\OrderController.cs" />
+<Compile Include="Controllers\WishlistController.cs" />
+<Compile Include="Helpers\CartHelper.cs" />
+<Compile Include="ViewModels\CheckoutViewModel.cs" />
+
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -228,6 +235,15 @@
     <Content Include="Content\css\auth.css" />
     <Content Include="Content\css\home.css" />
     <Content Include="Content\css\site.css" />
+    <Content Include="Content\css\cart.css" />
+<Content Include="Scripts\cart.js" />
+<Content Include="Views\Cart\Index.cshtml" />
+<Content Include="Views\Checkout\Index.cshtml" />
+<Content Include="Views\Checkout\Success.cshtml" />
+<Content Include="Views\Order\History.cshtml" />
+<Content Include="Views\Order\Details.cshtml" />
+<Content Include="Views\Wishlist\Index.cshtml" />
+
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
