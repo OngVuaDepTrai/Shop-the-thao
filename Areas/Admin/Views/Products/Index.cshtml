@@ -1,0 +1,262 @@
+﻿@using System.Linq
+@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.Product>
+
+@{
+    ViewBag.Title = "Sản phẩm";
+    var returnUrl = Request.RawUrl;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(Request.QueryString["categoryId"])
+                    || !string.IsNullOrEmpty(Request.QueryString["brandId"]) || !string.IsNullOrEmpty(ViewBag.Status as string)
+                    || !string.IsNullOrEmpty(ViewBag.Stock as string);
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>Sản phẩm</h4>
+        <p class="subtitle mb-0">Quản lý sản phẩm, giá khuyến mãi, ảnh và biến thể size / màu.</p>
+    </div>
+
+    <a href="@Url.Action("Create", "Products", new { area = "Admin" })"
+       class="btn-admin btn-admin-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span>Thêm sản phẩm</span>
+    </a>
+
+</div>
+
+@Html.Partial("_AdminAlerts")
+
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Products", new { area = "Admin" })" class="row g-2 align-items-end">
+
+            <div class="col-12 col-lg-3">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên hoặc mã SP..." />
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="categoryId">Danh mục</label>
+                @Html.DropDownList("categoryId", (SelectList)ViewBag.CategoryList, "Tất cả", new { @class = "form-select" })
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="brandId">Thương hiệu</label>
+                @Html.DropDownList("brandId", (SelectList)ViewBag.BrandList, "Tất cả", new { @class = "form-select" })
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="status">Trạng thái</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="active" @(ViewBag.Status == "active" ? "selected" : "")>Đang hiển thị</option>
+                    <option value="hidden" @(ViewBag.Status == "hidden" ? "selected" : "")>Đã ẩn</option>
+                    <option value="featured" @(ViewBag.Status == "featured" ? "selected" : "")>Nổi bật</option>
+                    <option value="sale" @(ViewBag.Status == "sale" ? "selected" : "")>Đang khuyến mãi</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-lg-1">
+                <label class="form-label" for="stock">Tồn kho</label>
+                <select id="stock" name="stock" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="low" @(ViewBag.Stock == "low" ? "selected" : "")>Sắp hết</option>
+                    <option value="out" @(ViewBag.Stock == "out" ? "selected" : "")>Hết hàng</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="sort">Sắp xếp</label>
+                <select id="sort" name="sort" class="form-select">
+                    <option value="">Mới nhất</option>
+                    <option value="name" @(ViewBag.Sort == "name" ? "selected" : "")>Tên A–Z</option>
+                    <option value="code" @(ViewBag.Sort == "code" ? "selected" : "")>Mã SP</option>
+                    <option value="price_asc" @(ViewBag.Sort == "price_asc" ? "selected" : "")>Giá tăng dần</option>
+                    <option value="price_desc" @(ViewBag.Sort == "price_desc" ? "selected" : "")>Giá giảm dần</option>
+                    <option value="stock" @(ViewBag.Sort == "stock" ? "selected" : "")>Tồn kho ít nhất</option>
+                    <option value="sold" @(ViewBag.Sort == "sold" ? "selected" : "")>Bán chạy</option>
+                </select>
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter || !string.IsNullOrEmpty(ViewBag.Sort as string))
+                {
+                    <a href="@Url.Action("Index", "Products", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="admin-card">
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Danh mục / Thương hiệu</th>
+                        <th>Giá</th>
+                        <th>Tồn kho</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        var img = ProductImage.For(item);
+                        var totalStock = item.ProductVariants.Sum(v => v.Stock);
+                        var lowCount = item.ProductVariants.Count(v => StockLevel.IsLow(v.Stock));
+                        var outCount = item.ProductVariants.Count(v => StockLevel.IsOut(v.Stock));
+
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+
+                                    @if (!string.IsNullOrWhiteSpace(img))
+                                    {
+                                        <img class="admin-thumb" src="@AdminUpload.ToUrl(img)" alt="@item.Name" />
+                                    }
+                                    else
+                                    {
+                                        <div class="admin-thumb-placeholder">
+                                            <i class="bi bi-image"></i>
+                                        </div>
+                                    }
+
+                                    <div>
+                                        <strong>@item.Name</strong>
+                                        <small class="d-block text-secondary">
+                                            Mã: @(string.IsNullOrEmpty(item.Code) ? "—" : item.Code)
+                                            @if (item.IsFeatured)
+                                            {
+                                                <span class="ms-1 text-warning" title="Sản phẩm nổi bật"><i class="bi bi-star-fill"></i></span>
+                                            }
+                                        </small>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <td>
+                                <div>@(item.Category != null ? item.Category.Name : "—")</div>
+                                <small class="text-secondary">@(item.Brand != null ? item.Brand.Name : "Không thương hiệu")</small>
+                            </td>
+
+                            <td class="text-nowrap">
+                                @if (item.SalePrice.HasValue)
+                                {
+                                    <strong class="text-danger">@item.SalePrice.Value.ToString("N0") ₫</strong>
+                                    <small class="d-block text-secondary text-decoration-line-through">@item.Price.ToString("N0") ₫</small>
+                                }
+                                else
+                                {
+                                    <strong>@item.Price.ToString("N0") ₫</strong>
+                                }
+                            </td>
+
+                            <td>
+                                <div><strong>@totalStock</strong> <small class="text-secondary">/ @item.ProductVariants.Count biến thể</small></div>
+                                @if (outCount > 0)
+                                {
+                                    <span class="admin-badge admin-badge-danger">@outCount hết hàng</span>
+                                }
+                                @if (lowCount > 0)
+                                {
+                                    <span class="admin-badge admin-badge-warning">@lowCount sắp hết</span>
+                                }
+                            </td>
+
+                            <td>
+                                @using (Html.BeginForm("ToggleActive", "Products",
+                                    new { area = "Admin", id = item.Id, returnUrl },
+                                    FormMethod.Post, new { @class = "m-0" }))
+                                {
+                                    @Html.AntiForgeryToken()
+
+                                    if (item.IsActive)
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-active border-0" title="Bấm để ẩn">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Đang hiển thị
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-inactive border-0" title="Bấm để hiện">
+                                            <i class="bi bi-eye-slash-fill"></i>
+                                            Đã ẩn
+                                        </button>
+                                    }
+                                }
+                            </td>
+
+                            <td>
+                                <div class="admin-actions">
+
+                                    <a href="@Url.Action("Index", "Inventory", new { area = "Admin", q = item.Code })"
+                                       class="btn-admin btn-admin-sm btn-admin-outline"
+                                       title="Xem tồn kho">
+                                        <i class="bi bi-boxes"></i>
+                                    </a>
+
+                                    <a href="@Url.Action("Edit", "Products", new { area = "Admin", id = item.Id })"
+                                       class="btn-admin btn-admin-sm btn-admin-outline"
+                                       title="Sửa sản phẩm">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    @using (Html.BeginForm("Delete", "Products",
+                                        new { area = "Admin", id = item.Id, returnUrl },
+                                        FormMethod.Post,
+                                        new { @class = "m-0", onsubmit = "return confirm('Xóa sản phẩm này? Biến thể, lịch sử kho và ảnh của sản phẩm cũng sẽ bị xóa.');" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn-admin btn-admin-sm btn-admin-danger"
+                                                title="Xóa sản phẩm">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="bi bi-box-seam"></i>
+            @if (hasFilter)
+            {
+                <strong>Không tìm thấy sản phẩm phù hợp</strong>
+                <span>Thử đổi từ khóa hoặc bỏ bớt điều kiện lọc.</span>
+            }
+            else
+            {
+                <strong>Chưa có sản phẩm nào</strong>
+                <span>Bấm "Thêm sản phẩm" để tạo sản phẩm đầu tiên.</span>
+            }
+        </div>
+    }
+
+</div>
+
+@Html.Partial("_Pager", Model)
