@@ -839,3 +839,180 @@ a {
         margin: 0;
         padding-left: 18px;
     }
+
+/* ========================================
+   THÀNH: SẢN PHẨM / KHO / KHUYẾN MÃI
+   (bộ lọc, phân trang, badge cảnh báo, ảnh)
+======================================== */
+
+.admin-filter {
+    margin-bottom: 18px;
+}
+
+.admin-filter .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.admin-filter .form-control,
+.admin-filter .form-select {
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+}
+
+.admin-filter .form-control:focus,
+.admin-filter .form-select:focus {
+    border-color: var(--orange-primary);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+}
+
+.admin-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.admin-pager .page-link {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+    min-width: 34px;
+    text-align: center;
+}
+
+.admin-pager .page-item.active .page-link {
+    background: var(--orange-primary);
+    border-color: var(--orange-primary);
+    color: #FFFFFF;
+}
+
+.admin-pager .page-link:hover {
+    background: var(--orange-subtle);
+    color: var(--orange-secondary);
+}
+
+.admin-badge-warning {
+    background: rgba(217, 119, 6, 0.14);
+    color: #B45309;
+}
+
+.admin-badge-danger {
+    background: rgba(220, 38, 38, 0.12);
+    color: #B91C1C;
+}
+
+button.admin-badge {
+    cursor: pointer;
+}
+
+.admin-alert-warning {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+}
+
+.admin-alert-warning a {
+    color: var(--orange-secondary);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.admin-table tr.row-low td {
+    background: rgba(253, 230, 138, 0.18);
+}
+
+.admin-table tr.row-out td {
+    background: rgba(254, 202, 202, 0.22);
+}
+
+.admin-section-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 14px;
+    color: var(--text-primary);
+}
+
+.admin-variant-table td {
+    vertical-align: middle;
+}
+
+.admin-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.admin-gallery-item {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-stone);
+}
+
+.admin-gallery-item img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+}
+
+.admin-gallery-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    background: #FFFFFF;
+}
+
+.admin-gallery-meta small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-secondary);
+}
+
+.admin-banner-preview {
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius);
+    background: var(--bg-stone);
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--text-secondary);
+}
+
+.admin-banner-preview img {
+    width: 100%;
+    max-height: 260px;
+    object-fit: cover;
+}
+
+.admin-banner-thumb {
+    width: 120px;
+    height: 46px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.admin-code {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: var(--orange-subtle);
+    color: var(--orange-secondary);
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+a.admin-stat-card:hover {
+    border-color: var(--orange-primary);
+}
