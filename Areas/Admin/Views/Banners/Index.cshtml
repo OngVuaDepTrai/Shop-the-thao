@@ -1,0 +1,171 @@
+﻿@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.Banner>
+
+@{
+    ViewBag.Title = "Banner";
+    var returnUrl = Request.RawUrl;
+    string status = ViewBag.Status;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(status);
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>Banner trang chủ</h4>
+        <p class="subtitle mb-0">Slider trang chủ chỉ lấy banner đang hiển thị, theo thứ tự tăng dần.</p>
+    </div>
+
+    <a href="@Url.Action("Create", "Banners", new { area = "Admin" })" class="btn-admin btn-admin-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span>Thêm banner</span>
+    </a>
+
+</div>
+
+@Html.Partial("_AdminAlerts")
+
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Banners", new { area = "Admin" })" class="row g-2 align-items-end">
+
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tiêu đề, liên kết..." />
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <label class="form-label" for="status">Trạng thái</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="active" @(status == "active" ? "selected" : "")>Đang hiển thị</option>
+                    <option value="hidden" @(status == "hidden" ? "selected" : "")>Đã ẩn</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("Index", "Banners", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="admin-card">
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width:90px">Thứ tự</th>
+                        <th>Banner</th>
+                        <th>Liên kết</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-1">
+                                    <strong class="me-1">@b.SortOrder</strong>
+                                    @if (!hasFilter)
+                                    {
+                                        using (Html.BeginForm("Move", "Banners", new { area = "Admin", id = b.Id, direction = "up", returnUrl }, FormMethod.Post, new { @class = "m-0" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-admin btn-admin-sm btn-admin-outline" title="Lên trên"><i class="bi bi-arrow-up"></i></button>
+                                        }
+                                        using (Html.BeginForm("Move", "Banners", new { area = "Admin", id = b.Id, direction = "down", returnUrl }, FormMethod.Post, new { @class = "m-0" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-admin btn-admin-sm btn-admin-outline" title="Xuống dưới"><i class="bi bi-arrow-down"></i></button>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrEmpty(b.ImageUrl))
+                                    {
+                                        <img class="admin-banner-thumb" src="@AdminUpload.ToUrl(b.ImageUrl)" alt="@b.Title" />
+                                    }
+                                    else
+                                    {
+                                        <div class="admin-thumb-placeholder"><i class="bi bi-image"></i></div>
+                                    }
+                                    <div>
+                                        <strong>@(string.IsNullOrEmpty(b.Title) ? "(Không có tiêu đề)" : b.Title)</strong>
+                                        <small class="d-block text-secondary">#@b.Id</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-break">@(string.IsNullOrEmpty(b.Link) ? "—" : b.Link)</td>
+                            <td>
+                                @using (Html.BeginForm("ToggleActive", "Banners",
+                                    new { area = "Admin", id = b.Id, returnUrl },
+                                    FormMethod.Post, new { @class = "m-0" }))
+                                {
+                                    @Html.AntiForgeryToken()
+
+                                    if (b.IsActive)
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-active border-0" title="Bấm để ẩn">
+                                            <i class="bi bi-check-circle-fill"></i> Đang hiển thị
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-inactive border-0" title="Bấm để hiện">
+                                            <i class="bi bi-eye-slash-fill"></i> Đã ẩn
+                                        </button>
+                                    }
+                                }
+                            </td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a href="@Url.Action("Edit", "Banners", new { area = "Admin", id = b.Id })"
+                                       class="btn-admin btn-admin-sm btn-admin-outline" title="Sửa banner">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    @using (Html.BeginForm("Delete", "Banners",
+                                        new { area = "Admin", id = b.Id, returnUrl },
+                                        FormMethod.Post,
+                                        new { @class = "m-0", onsubmit = "return confirm('Xóa banner này?');" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn-admin btn-admin-sm btn-admin-danger" title="Xóa banner">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="bi bi-images"></i>
+            <strong>@(hasFilter ? "Không tìm thấy banner phù hợp" : "Chưa có banner nào")</strong>
+            <span>@(hasFilter ? "Thử đổi từ khóa hoặc trạng thái." : "Bấm \"Thêm banner\" để tạo slider trang chủ.")</span>
+        </div>
+    }
+
+</div>
+
+@Html.Partial("_Pager", Model)

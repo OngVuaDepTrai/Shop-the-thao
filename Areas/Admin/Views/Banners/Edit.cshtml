@@ -1,0 +1,40 @@
+﻿@model ShopTheThao.ViewModels.BannerFormViewModel
+
+@{
+    ViewBag.Title = "Sửa banner";
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>Sửa banner</h4>
+        <p class="subtitle mb-0">Cập nhật ảnh, liên kết và thứ tự hiển thị.</p>
+    </div>
+
+    <a href="@Url.Action("Index", "Banners", new { area = "Admin" })" class="btn-admin btn-admin-outline">
+        <i class="bi bi-arrow-left"></i>
+        <span>Quay lại</span>
+    </a>
+
+</div>
+
+@Html.Partial("_BannerForm", Model)
+
+@section scripts {
+    <script>
+        // Xem trước ảnh ngay khi chọn file
+        document.addEventListener("DOMContentLoaded", function () {
+            var input = document.getElementById("ImageFile");
+            var img = document.getElementById("bannerPreview");
+            var empty = document.getElementById("bannerPreviewEmpty");
+            if (!input || !img) return;
+
+            input.addEventListener("change", function () {
+                if (!input.files || !input.files[0]) return;
+                img.src = URL.createObjectURL(input.files[0]);
+                img.classList.remove("d-none");
+                if (empty) empty.classList.add("d-none");
+            });
+        });
+    </script>
+}

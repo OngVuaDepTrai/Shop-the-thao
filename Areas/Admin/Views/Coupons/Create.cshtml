@@ -1,0 +1,21 @@
+﻿@model ShopTheThao.ViewModels.CouponFormViewModel
+
+@{
+    ViewBag.Title = "Thêm mã giảm giá";
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>Thêm mã giảm giá</h4>
+        <p class="subtitle mb-0">Tạo mã khuyến mãi theo phần trăm cho khách hàng.</p>
+    </div>
+
+    <a href="@Url.Action("Index", "Coupons", new { area = "Admin" })" class="btn-admin btn-admin-outline">
+        <i class="bi bi-arrow-left"></i>
+        <span>Quay lại</span>
+    </a>
+
+</div>
+
+@Html.Partial("_CouponForm", Model)

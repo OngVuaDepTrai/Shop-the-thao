@@ -1,0 +1,83 @@
+﻿@model ShopTheThao.ViewModels.CouponFormViewModel
+
+@{
+    var isEdit = Model.Id > 0;
+}
+
+<div class="admin-card">
+    <div class="admin-card-body">
+
+        @using (Html.BeginForm(isEdit ? "Edit" : "Create", "Coupons",
+            new { area = "Admin" }, FormMethod.Post, new { @class = "admin-form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Id)
+            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label" for="Code">Mã giảm giá <span class="required-mark">*</span></label>
+                    @Html.TextBoxFor(m => m.Code, new { @class = "form-control text-uppercase", placeholder = "SPORT10", maxlength = "30" })
+                    <span class="form-hint">Khách nhập mã này khi thanh toán. Tự chuyển thành chữ in hoa.</span>
+                    @Html.ValidationMessageFor(m => m.Code, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="DiscountPercent">Giảm (%) <span class="required-mark">*</span></label>
+                    @Html.TextBoxFor(m => m.DiscountPercent, new { @class = "form-control", type = "number", min = "1", max = "100", placeholder = "10" })
+                    @Html.ValidationMessageFor(m => m.DiscountPercent, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="MaxDiscount">Giảm tối đa (₫)</label>
+                    @Html.TextBoxFor(m => m.MaxDiscount, "{0:0}", new { @class = "form-control", type = "number", min = "0", step = "1000", placeholder = "Bỏ trống = không giới hạn" })
+                    @Html.ValidationMessageFor(m => m.MaxDiscount, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="MinOrder">Đơn tối thiểu (₫)</label>
+                    @Html.TextBoxFor(m => m.MinOrder, "{0:0}", new { @class = "form-control", type = "number", min = "0", step = "1000", placeholder = "0" })
+                    @Html.ValidationMessageFor(m => m.MinOrder, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="ExpireDate">Hết hạn sau ngày <span class="required-mark">*</span></label>
+                    @Html.TextBoxFor(m => m.ExpireDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                    <span class="form-hint">Mã dùng được đến hết 23:59 của ngày này.</span>
+                    @Html.ValidationMessageFor(m => m.ExpireDate, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="UsageLimit">Số lượt dùng tối đa</label>
+                    @Html.TextBoxFor(m => m.UsageLimit, new { @class = "form-control", type = "number", min = "0" })
+                    <span class="form-hint">
+                        0 = không giới hạn.
+                        @if (isEdit)
+                        {
+                            <text>Đã dùng: <strong>@Model.UsedCount</strong> lần.</text>
+                        }
+                    </span>
+                    @Html.ValidationMessageFor(m => m.UsageLimit, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+                        <label class="form-check-label" for="IsActive">Đang áp dụng</label>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-check-lg"></i>
+                    <span>@(isEdit ? "Lưu thay đổi" : "Lưu mã giảm giá")</span>
+                </button>
+                <a href="@Url.Action("Index", "Coupons", new { area = "Admin" })" class="btn-admin btn-admin-outline">Hủy</a>
+            </div>
+        }
+
+    </div>
+</div>
