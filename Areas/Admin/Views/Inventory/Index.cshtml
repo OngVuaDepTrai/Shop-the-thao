@@ -1,0 +1,201 @@
+﻿@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.ProductVariant>
+
+@{
+    ViewBag.Title = "Kho hàng";
+    var summary = (ShopTheThao.ViewModels.InventorySummaryViewModel)ViewBag.Summary;
+    string level = ViewBag.Level;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(level)
+                    || !string.IsNullOrEmpty(Request.QueryString["categoryId"]);
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>Kho hàng</h4>
+        <p class="subtitle mb-0">Tồn kho theo từng size / màu. Cảnh báo khi còn từ @StockLevel.LowThreshold sản phẩm trở xuống.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="@Url.Action("History", "Inventory", new { area = "Admin" })" class="btn-admin btn-admin-outline">
+            <i class="bi bi-clock-history"></i>
+            <span>Lịch sử</span>
+        </a>
+        <a href="@Url.Action("Export", "Inventory", new { area = "Admin" })" class="btn-admin btn-admin-outline">
+            <i class="bi bi-box-arrow-up"></i>
+            <span>Xuất kho</span>
+        </a>
+        <a href="@Url.Action("Import", "Inventory", new { area = "Admin" })" class="btn-admin btn-admin-primary">
+            <i class="bi bi-box-arrow-in-down"></i>
+            <span>Nhập kho</span>
+        </a>
+    </div>
+
+</div>
+
+@Html.Partial("_AdminAlerts")
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <a class="admin-stat-card d-block" href="@Url.Action("Index", "Inventory", new { area = "Admin" })">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary fw-medium">Biến thể</span>
+                <span class="stat-icon"><i class="bi bi-boxes"></i></span>
+            </div>
+            <div class="stat-value">@summary.TotalVariants</div>
+            <small class="text-secondary">Size / màu đang quản lý</small>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary fw-medium">Tổng tồn</span>
+                <span class="stat-icon"><i class="bi bi-stack"></i></span>
+            </div>
+            <div class="stat-value">@summary.TotalStock.ToString("N0")</div>
+            <small class="text-secondary">Sản phẩm trong kho</small>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a class="admin-stat-card d-block" href="@Url.Action("Index", "Inventory", new { area = "Admin", level = "low" })">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary fw-medium">Sắp hết</span>
+                <span class="stat-icon text-warning"><i class="bi bi-exclamation-triangle"></i></span>
+            </div>
+            <div class="stat-value">@summary.LowStock</div>
+            <small class="text-secondary">Còn 1–@StockLevel.LowThreshold sản phẩm</small>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a class="admin-stat-card d-block" href="@Url.Action("Index", "Inventory", new { area = "Admin", level = "out" })">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary fw-medium">Hết hàng</span>
+                <span class="stat-icon text-danger"><i class="bi bi-x-octagon"></i></span>
+            </div>
+            <div class="stat-value">@summary.OutOfStock</div>
+            <small class="text-secondary">Cần nhập thêm</small>
+        </a>
+    </div>
+</div>
+
+@if (summary.LowStock + summary.OutOfStock > 0 && string.IsNullOrEmpty(level))
+{
+    <div class="admin-alert admin-alert-warning">
+        <i class="bi bi-bell-fill"></i>
+        <span>
+            Có <strong>@summary.OutOfStock</strong> biến thể hết hàng và <strong>@summary.LowStock</strong> biến thể sắp hết.
+            <a href="@Url.Action("Index", "Inventory", new { area = "Admin", level = "warning" })">Xem danh sách cần nhập</a>
+        </span>
+    </div>
+}
+
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Inventory", new { area = "Admin" })" class="row g-2 align-items-end">
+
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên, mã SP, size, màu..." />
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <label class="form-label" for="categoryId">Danh mục</label>
+                @Html.DropDownList("categoryId", (SelectList)ViewBag.CategoryList, "Tất cả", new { @class = "form-select" })
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="level">Mức tồn</label>
+                <select id="level" name="level" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="warning" @(level == "warning" ? "selected" : "")>Cần nhập (sắp hết + hết)</option>
+                    <option value="low" @(level == "low" ? "selected" : "")>Sắp hết</option>
+                    <option value="out" @(level == "out" ? "selected" : "")>Hết hàng</option>
+                    <option value="ok" @(level == "ok" ? "selected" : "")>Còn hàng</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("Index", "Inventory", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="admin-card">
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Biến thể</th>
+                        <th>Danh mục</th>
+                        <th>Tồn kho</th>
+                        <th>Tình trạng</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.Items)
+                    {
+                        <tr class="@(StockLevel.IsOut(v.Stock) ? "row-out" : StockLevel.IsLow(v.Stock) ? "row-low" : "")">
+                            <td>
+                                <strong>@v.Product.Name</strong>
+                                <small class="d-block text-secondary">
+                                    Mã: @(string.IsNullOrEmpty(v.Product.Code) ? "—" : v.Product.Code)
+                                    @if (!v.Product.IsActive)
+                                    {
+                                        <span class="ms-1">(đang ẩn)</span>
+                                    }
+                                </small>
+                            </td>
+                            <td>@StockLevel.VariantText(v)</td>
+                            <td>@(v.Product.Category != null ? v.Product.Category.Name : "—")</td>
+                            <td><strong class="fs-6">@v.Stock</strong></td>
+                            <td>
+                                <span class="admin-badge @StockLevel.BadgeClass(v.Stock)">@StockLevel.Label(v.Stock)</span>
+                            </td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a href="@Url.Action("Import", "Inventory", new { area = "Admin", variantId = v.Id })"
+                                       class="btn-admin btn-admin-sm btn-admin-outline" title="Nhập kho">
+                                        <i class="bi bi-box-arrow-in-down"></i>
+                                    </a>
+                                    <a href="@Url.Action("Export", "Inventory", new { area = "Admin", variantId = v.Id })"
+                                       class="btn-admin btn-admin-sm btn-admin-outline" title="Xuất kho">
+                                        <i class="bi bi-box-arrow-up"></i>
+                                    </a>
+                                    <a href="@Url.Action("History", "Inventory", new { area = "Admin", variantId = v.Id })"
+                                       class="btn-admin btn-admin-sm btn-admin-outline" title="Lịch sử">
+                                        <i class="bi bi-clock-history"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="bi bi-boxes"></i>
+            <strong>Không có biến thể nào phù hợp</strong>
+            <span>Thêm biến thể size / màu ở trang Sản phẩm, hoặc đổi điều kiện lọc.</span>
+        </div>
+    }
+
+</div>
+
+@Html.Partial("_Pager", Model)
