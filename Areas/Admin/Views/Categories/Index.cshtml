@@ -1,10 +1,14 @@
 ﻿@using System.Linq
-@model IEnumerable<ShopTheThao.Models.Category>
+@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.Category>
 
 @{
     ViewBag.Title = "Danh mục";
 
-    var categories = Model.ToList();
+    var categories = Model.Items;
+    var returnUrl = Request.RawUrl;
+    string status = ViewBag.Status;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(status);
 }
 
 <div class="admin-page-head">
@@ -23,21 +27,40 @@
 
 </div>
 
-@if (TempData["Success"] != null)
-{
-    <div class="admin-alert admin-alert-success">
-        <i class="bi bi-check-circle-fill"></i>
-        <span>@TempData["Success"]</span>
-    </div>
-}
+@Html.Partial("_AdminAlerts")
 
-@if (TempData["Error"] != null)
-{
-    <div class="admin-alert admin-alert-danger">
-        <i class="bi bi-exclamation-triangle-fill"></i>
-        <span>@TempData["Error"]</span>
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Categories", new { area = "Admin" })" class="row g-2 align-items-end">
+
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên hoặc slug danh mục..." />
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <label class="form-label" for="status">Trạng thái</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="active" @(status == "active" ? "selected" : "")>Đang hiển thị</option>
+                    <option value="hidden" @(status == "hidden" ? "selected" : "")>Đã ẩn</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("Index", "Categories", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+
+        </form>
     </div>
-}
+</div>
 
 <div class="admin-card">
 
@@ -66,7 +89,7 @@
                                     @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
                                     {
                                         <img class="admin-thumb"
-                                             src="@item.ImageUrl"
+                                             src="@AdminUpload.ToUrl(item.ImageUrl)"
                                              alt="@item.Name" />
                                     }
                                     else
@@ -93,19 +116,26 @@
                             </td>
 
                             <td>
-                                @if (item.IsActive)
+                                @using (Html.BeginForm("ToggleActive", "Categories",
+                                    new { area = "Admin", id = item.Id, returnUrl },
+                                    FormMethod.Post, new { @class = "m-0" }))
                                 {
-                                    <span class="admin-badge admin-badge-active">
-                                        <i class="bi bi-check-circle-fill"></i>
-                                        Đang hiển thị
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="admin-badge admin-badge-inactive">
-                                        <i class="bi bi-eye-slash-fill"></i>
-                                        Đã ẩn
-                                    </span>
+                                    @Html.AntiForgeryToken()
+
+                                    if (item.IsActive)
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-active border-0" title="Bấm để ẩn">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Đang hiển thị
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-inactive border-0" title="Bấm để hiện">
+                                            <i class="bi bi-eye-slash-fill"></i>
+                                            Đã ẩn
+                                        </button>
+                                    }
                                 }
                             </td>
 
@@ -147,13 +177,11 @@
     {
         <div class="admin-empty">
             <i class="bi bi-tags"></i>
-            <strong>Chưa có danh mục nào</strong>
-            <span>Bấm "Thêm danh mục" để tạo danh mục sản phẩm đầu tiên.</span>
+            <strong>@(hasFilter ? "Không tìm thấy danh mục phù hợp" : "Chưa có danh mục nào")</strong>
+            <span>@(hasFilter ? "Thử đổi từ khóa hoặc trạng thái." : "Bấm \"Thêm danh mục\" để tạo danh mục sản phẩm đầu tiên.")</span>
         </div>
     }
 
 </div>
 
-<div class="admin-count mt-3">
-    Tổng cộng @categories.Count danh mục
-</div>
+@Html.Partial("_Pager", Model)

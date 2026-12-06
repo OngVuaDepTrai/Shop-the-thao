@@ -1,10 +1,13 @@
 ﻿@using System.Linq
-@model IEnumerable<ShopTheThao.Models.Brand>
+@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.Brand>
 
 @{
     ViewBag.Title = "Thương hiệu";
 
-    var brands = Model.ToList();
+    var brands = Model.Items;
+    string hasProducts = ViewBag.HasProducts;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(hasProducts);
 }
 
 <div class="admin-page-head">
@@ -23,21 +26,40 @@
 
 </div>
 
-@if (TempData["Success"] != null)
-{
-    <div class="admin-alert admin-alert-success">
-        <i class="bi bi-check-circle-fill"></i>
-        <span>@TempData["Success"]</span>
-    </div>
-}
+@Html.Partial("_AdminAlerts")
 
-@if (TempData["Error"] != null)
-{
-    <div class="admin-alert admin-alert-danger">
-        <i class="bi bi-exclamation-triangle-fill"></i>
-        <span>@TempData["Error"]</span>
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Brands", new { area = "Admin" })" class="row g-2 align-items-end">
+
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên thương hiệu..." />
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <label class="form-label" for="hasProducts">Sản phẩm</label>
+                <select id="hasProducts" name="hasProducts" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="yes" @(hasProducts == "yes" ? "selected" : "")>Đang có sản phẩm</option>
+                    <option value="no" @(hasProducts == "no" ? "selected" : "")>Chưa có sản phẩm</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("Index", "Brands", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+
+        </form>
     </div>
-}
+</div>
 
 <div class="admin-card">
 
@@ -64,7 +86,7 @@
                                     @if (!string.IsNullOrWhiteSpace(item.LogoUrl))
                                     {
                                         <img class="admin-thumb"
-                                             src="@item.LogoUrl"
+                                             src="@AdminUpload.ToUrl(item.LogoUrl)"
                                              alt="@item.Name" />
                                     }
                                     else
@@ -124,13 +146,11 @@
     {
         <div class="admin-empty">
             <i class="bi bi-award"></i>
-            <strong>Chưa có thương hiệu nào</strong>
-            <span>Bấm "Thêm thương hiệu" để tạo thương hiệu đầu tiên.</span>
+            <strong>@(hasFilter ? "Không tìm thấy thương hiệu phù hợp" : "Chưa có thương hiệu nào")</strong>
+            <span>@(hasFilter ? "Thử đổi từ khóa." : "Bấm \"Thêm thương hiệu\" để tạo thương hiệu đầu tiên.")</span>
         </div>
     }
 
 </div>
 
-<div class="admin-count mt-3">
-    Tổng cộng @brands.Count thương hiệu
-</div>
+@Html.Partial("_Pager", Model)
