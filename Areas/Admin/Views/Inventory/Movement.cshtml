@@ -1,0 +1,82 @@
+﻿@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.StockMovementViewModel
+
+@{
+    var isImport = Model.Type == StockLevel.TypeImport;
+    ViewBag.Title = isImport ? "Nhập kho" : "Xuất kho";
+    var selected = ViewBag.SelectedVariant as ShopTheThao.Models.ProductVariant;
+    var variants = (IEnumerable<SelectListItem>)ViewBag.VariantList;
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>@(isImport ? "Nhập kho" : "Xuất kho")</h4>
+        <p class="subtitle mb-0">
+            @(isImport ? "Cộng thêm hàng vào tồn kho (nhập từ nhà cung cấp, khách trả hàng...)."
+                       : "Trừ hàng khỏi kho (hàng lỗi, hư hỏng, xuất bán ngoài...).")
+        </p>
+    </div>
+
+    <a href="@Url.Action("Index", "Inventory", new { area = "Admin" })" class="btn-admin btn-admin-outline">
+        <i class="bi bi-arrow-left"></i>
+        <span>Quay lại</span>
+    </a>
+
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-body">
+
+        @using (Html.BeginForm(isImport ? "Import" : "Export", "Inventory",
+            new { area = "Admin" }, FormMethod.Post, new { @class = "admin-form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+            <div class="row g-3">
+
+                <div class="col-12">
+                    <label class="form-label" for="ProductVariantId">Sản phẩm / biến thể <span class="required-mark">*</span></label>
+                    @Html.DropDownListFor(m => m.ProductVariantId, variants, "-- Chọn biến thể --", new { @class = "form-select" })
+                    @Html.ValidationMessageFor(m => m.ProductVariantId, "", new { @class = "text-danger" })
+
+                    @if (selected != null)
+                    {
+                        <span class="form-hint">
+                            Đang chọn: <strong>@selected.Product.Name</strong> — @StockLevel.VariantText(selected),
+                            tồn hiện tại <span class="admin-badge @StockLevel.BadgeClass(selected.Stock)">@selected.Stock</span>
+                        </span>
+                    }
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="Quantity">Số lượng <span class="required-mark">*</span></label>
+                    @Html.TextBoxFor(m => m.Quantity, new { @class = "form-control", type = "number", min = "1", max = "100000", placeholder = "10" })
+                    @Html.ValidationMessageFor(m => m.Quantity, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-8">
+                    <label class="form-label" for="Note">Ghi chú</label>
+                    @Html.TextBoxFor(m => m.Note, new
+                    {
+                        @class = "form-control",
+                        maxlength = "250",
+                        placeholder = isImport ? "Ví dụ: Nhập lô hàng tháng 12 từ NCC Nike VN" : "Ví dụ: Hàng lỗi đường may"
+                    })
+                    @Html.ValidationMessageFor(m => m.Note, "", new { @class = "text-danger" })
+                </div>
+
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn-admin @(isImport ? "btn-admin-primary" : "btn-admin-danger")">
+                    <i class="bi @(isImport ? "bi-box-arrow-in-down" : "bi-box-arrow-up")"></i>
+                    <span>@(isImport ? "Xác nhận nhập kho" : "Xác nhận xuất kho")</span>
+                </button>
+                <a href="@Url.Action("Index", "Inventory", new { area = "Admin" })" class="btn-admin btn-admin-outline">Hủy</a>
+            </div>
+        }
+
+    </div>
+</div>

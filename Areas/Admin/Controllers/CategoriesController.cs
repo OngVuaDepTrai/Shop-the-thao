@@ -15,16 +15,26 @@ namespace ShopTheThao.Areas.Admin.Controllers
     {
         private readonly ShopTheThaoEntities11 db = new ShopTheThaoEntities11();
 
-        public ActionResult Index()
+        // GET: Admin/Categories?q=&status=&page=
+        public ActionResult Index(string q, string status, int page = 1)
         {
             ViewBag.Title = "Danh mục";
 
-            var categories = db.Categories
-                               .Include(c => c.Products)
-                               .OrderBy(c => c.Name)
-                               .ToList();
+            var query = db.Categories
+                          .Include(c => c.Products)
+                          .AsQueryable();
 
-            return View(categories);
+            q = q == null ? null : q.Trim();
+            if (!string.IsNullOrEmpty(q))
+                query = query.Where(c => c.Name.Contains(q) || c.Slug.Contains(q));
+
+            if (status == "active") query = query.Where(c => c.IsActive);
+            else if (status == "hidden") query = query.Where(c => !c.IsActive);
+
+            ViewBag.Q = q;
+            ViewBag.Status = status;
+
+            return View(PagedList<Category>.Create(query.OrderBy(c => c.Name), page));
         }
 
         [HttpGet]
@@ -96,6 +106,25 @@ namespace ShopTheThao.Areas.Admin.Controllers
             db.SaveChanges();
 
             TempData["Success"] = "Đã cập nhật danh mục \"" + category.Name + "\".";
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult ToggleActive(int id, string returnUrl)
+        {
+            var category = db.Categories.Find(id);
+            if (category == null)
+            {
+                TempData["Error"] = "Danh mục không tồn tại.";
+            }
+            else
+            {
+                category.IsActive = !category.IsActive;
+                db.SaveChanges();
+                TempData["Success"] = (category.IsActive ? "Đã hiện" : "Đã ẩn") + " danh mục \"" + category.Name + "\".";
+            }
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
             return RedirectToAction("Index");
         }
 

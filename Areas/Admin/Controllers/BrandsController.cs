@@ -12,16 +12,26 @@ namespace ShopTheThao.Areas.Admin.Controllers
     {
         private readonly ShopTheThaoEntities11 db = new ShopTheThaoEntities11();
 
-        public ActionResult Index()
+        // GET: Admin/Brands?q=&hasProducts=&page=
+        public ActionResult Index(string q, string hasProducts, int page = 1)
         {
             ViewBag.Title = "Thương hiệu";
 
-            var brands = db.Brands
-                           .Include(b => b.Products)
-                           .OrderBy(b => b.Name)
-                           .ToList();
+            var query = db.Brands
+                          .Include(b => b.Products)
+                          .AsQueryable();
 
-            return View(brands);
+            q = q == null ? null : q.Trim();
+            if (!string.IsNullOrEmpty(q))
+                query = query.Where(b => b.Name.Contains(q));
+
+            if (hasProducts == "yes") query = query.Where(b => b.Products.Any());
+            else if (hasProducts == "no") query = query.Where(b => !b.Products.Any());
+
+            ViewBag.Q = q;
+            ViewBag.HasProducts = hasProducts;
+
+            return View(PagedList<Brand>.Create(query.OrderBy(b => b.Name), page));
         }
 
         [HttpGet]

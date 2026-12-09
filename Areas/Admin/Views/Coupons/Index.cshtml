@@ -1,0 +1,180 @@
+﻿@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.Coupon>
+
+@{
+    ViewBag.Title = "Mã giảm giá";
+    var returnUrl = Request.RawUrl;
+    var today = DateTime.Today;
+    string status = ViewBag.Status;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(status);
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>Mã giảm giá</h4>
+        <p class="subtitle mb-0">Tạo và quản lý mã khuyến mãi áp dụng khi thanh toán.</p>
+    </div>
+
+    <a href="@Url.Action("Create", "Coupons", new { area = "Admin" })" class="btn-admin btn-admin-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span>Thêm mã</span>
+    </a>
+
+</div>
+
+@Html.Partial("_AdminAlerts")
+
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Coupons", new { area = "Admin" })" class="row g-2 align-items-end">
+
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Mã giảm giá..." />
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <label class="form-label" for="status">Trạng thái</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="valid" @(status == "valid" ? "selected" : "")>Đang dùng được</option>
+                    <option value="expired" @(status == "expired" ? "selected" : "")>Hết hạn</option>
+                    <option value="usedup" @(status == "usedup" ? "selected" : "")>Hết lượt</option>
+                    <option value="disabled" @(status == "disabled" ? "selected" : "")>Đã tắt</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("Index", "Coupons", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="admin-card">
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Mức giảm</th>
+                        <th>Điều kiện</th>
+                        <th>Hết hạn</th>
+                        <th>Lượt dùng</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Items)
+                    {
+                        var expired = c.ExpireDate < today;
+                        var usedUp = c.UsageLimit > 0 && c.UsedCount >= c.UsageLimit;
+
+                        <tr>
+                            <td><span class="admin-code">@c.Code</span></td>
+                            <td>
+                                <strong>@c.DiscountPercent%</strong>
+                                @if (c.MaxDiscount.HasValue)
+                                {
+                                    <small class="d-block text-secondary">Tối đa @c.MaxDiscount.Value.ToString("N0") ₫</small>
+                                }
+                            </td>
+                            <td>
+                                @(c.MinOrder > 0 ? "Đơn từ " + c.MinOrder.ToString("N0") + " ₫" : "Mọi đơn hàng")
+                            </td>
+                            <td class="text-nowrap">
+                                @c.ExpireDate.ToString("dd/MM/yyyy")
+                                @if (expired)
+                                {
+                                    <small class="d-block text-danger">Đã hết hạn</small>
+                                }
+                                else if ((c.ExpireDate.Date - today).TotalDays <= 7)
+                                {
+                                    <small class="d-block text-warning">Còn @((int)(c.ExpireDate.Date - today).TotalDays) ngày</small>
+                                }
+                            </td>
+                            <td>
+                                @c.UsedCount / @(c.UsageLimit == 0 ? "∞" : c.UsageLimit.ToString())
+                            </td>
+                            <td>
+                                @using (Html.BeginForm("ToggleActive", "Coupons",
+                                    new { area = "Admin", id = c.Id, returnUrl },
+                                    FormMethod.Post, new { @class = "m-0" }))
+                                {
+                                    @Html.AntiForgeryToken()
+
+                                    if (!c.IsActive)
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-inactive border-0" title="Bấm để bật">
+                                            <i class="bi bi-pause-circle-fill"></i> Đã tắt
+                                        </button>
+                                    }
+                                    else if (expired)
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-danger border-0" title="Bấm để tắt">
+                                            <i class="bi bi-calendar-x"></i> Hết hạn
+                                        </button>
+                                    }
+                                    else if (usedUp)
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-warning border-0" title="Bấm để tắt">
+                                            <i class="bi bi-slash-circle"></i> Hết lượt
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="admin-badge admin-badge-active border-0" title="Bấm để tắt">
+                                            <i class="bi bi-check-circle-fill"></i> Đang áp dụng
+                                        </button>
+                                    }
+                                }
+                            </td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a href="@Url.Action("Edit", "Coupons", new { area = "Admin", id = c.Id })"
+                                       class="btn-admin btn-admin-sm btn-admin-outline" title="Sửa mã">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    @using (Html.BeginForm("Delete", "Coupons",
+                                        new { area = "Admin", id = c.Id, returnUrl },
+                                        FormMethod.Post,
+                                        new { @class = "m-0", onsubmit = "return confirm('Xóa mã giảm giá này?');" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn-admin btn-admin-sm btn-admin-danger" title="Xóa mã">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="bi bi-ticket-perforated"></i>
+            <strong>@(hasFilter ? "Không tìm thấy mã phù hợp" : "Chưa có mã giảm giá nào")</strong>
+            <span>@(hasFilter ? "Thử đổi từ khóa hoặc trạng thái." : "Bấm \"Thêm mã\" để tạo mã đầu tiên.")</span>
+        </div>
+    }
+
+</div>
+
+@Html.Partial("_Pager", Model)

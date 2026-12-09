@@ -1,0 +1,25 @@
+﻿@model ShopTheThao.ViewModels.ProductFormViewModel
+
+@{
+    ViewBag.Title = "Thêm sản phẩm";
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>Thêm sản phẩm</h4>
+        <p class="subtitle mb-0">Nhập thông tin, biến thể size / màu và ảnh cho sản phẩm mới.</p>
+    </div>
+
+    <a href="@Url.Action("Index", "Products", new { area = "Admin" })" class="btn-admin btn-admin-outline">
+        <i class="bi bi-arrow-left"></i>
+        <span>Quay lại</span>
+    </a>
+
+</div>
+
+@Html.Partial("_ProductForm", Model)
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/admin-product.js")"></script>
+}
