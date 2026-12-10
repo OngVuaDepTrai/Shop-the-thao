@@ -1,0 +1,184 @@
+@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.User>
+@using System.Collections.Generic
+
+@{
+    ViewBag.Title = "Quản lý người dùng";
+    string role = ViewBag.Role;
+    string status = ViewBag.Status;
+    var returnUrl = Request.RawUrl;
+    var orderCounts = ViewBag.OrderCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    int currentUserId = ViewBag.CurrentUserId != null ? (int)ViewBag.CurrentUserId : 0;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(role) || !string.IsNullOrEmpty(status);
+}
+
+<div class="admin-page-head">
+    <div>
+        <h4>Quản lý người dùng</h4>
+        <p class="subtitle mb-0">Danh sách khách hàng, khóa/mở tài khoản và phân quyền hệ thống.</p>
+    </div>
+</div>
+
+@Html.Partial("_AdminAlerts")
+
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Users", new { area = "Admin" })" class="row g-2 align-items-end">
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Họ tên, email, số điện thoại..." />
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="role">Vai trò</label>
+                <select id="role" name="role" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="Customer" @(role == "Customer" ? "selected" : "")>Khách hàng</option>
+                    <option value="Admin" @(role == "Admin" ? "selected" : "")>Quản trị viên</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="status">Trạng thái</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="active" @(status == "active" ? "selected" : "")>Đang hoạt động</option>
+                    <option value="locked" @(status == "locked" ? "selected" : "")>Đã khóa</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-lg-3 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("Index", "Users", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="admin-card">
+    @if (Model.Items.Any())
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Người dùng</th>
+                        <th>Liên hệ</th>
+                        <th class="text-center">Đơn hàng</th>
+                        <th>Ngày tạo</th>
+                        <th>Phân quyền</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.Items)
+                    {
+                        var initial = !string.IsNullOrEmpty(u.FullName) ? u.FullName.Substring(0, 1).ToUpper() : "U";
+                        var oCount = orderCounts.ContainsKey(u.Id) ? orderCounts[u.Id] : 0;
+                        var isSelf = u.Id == currentUserId;
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="profile-avatar" style="width:36px;height:36px;flex-shrink:0;">@initial</div>
+                                    <div>
+                                        <strong class="d-block">
+                                            @u.FullName
+                                            @if (isSelf)
+                                            {
+                                                <span class="admin-badge admin-badge-primary ms-1">Bạn</span>
+                                            }
+                                        </strong>
+                                        <small class="text-secondary">@u.Email</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span>@(string.IsNullOrEmpty(u.Phone) ? "—" : u.Phone)</span>
+                                @if (!string.IsNullOrEmpty(u.Address))
+                                {
+                                    <small class="text-secondary d-block text-truncate" style="max-width:200px;">@u.Address</small>
+                                }
+                            </td>
+                            <td class="text-center fw-semibold">@oCount</td>
+                            <td>@u.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @using (Html.BeginForm("ChangeRole", "Users", new { area = "Admin" }, FormMethod.Post, new { @class = "d-inline-flex align-items-center gap-1" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    @Html.Hidden("id", u.Id)
+                                    @Html.Hidden("returnUrl", returnUrl)
+                                    <select name="role" class="form-select form-select-sm" style="width:auto;"
+                                            @(isSelf ? "disabled" : "")
+                                            onchange="if(confirm('Đổi quyền tài khoản @u.Email?')) this.form.submit(); else this.value='@u.Role';">
+                                        <option value="Customer" @(u.Role == "Customer" ? "selected" : "")>Khách hàng</option>
+                                        <option value="Admin" @(u.Role == "Admin" ? "selected" : "")>Quản trị viên</option>
+                                    </select>
+                                }
+                            </td>
+                            <td>
+                                @if (u.IsActive)
+                                {
+                                    <span class="admin-badge admin-badge-active">Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge admin-badge-danger">Đã khóa</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="admin-actions">
+                                    @if (!isSelf)
+                                    {
+                                        using (Html.BeginForm("ToggleActive", "Users", new { area = "Admin" }, FormMethod.Post, new { @class = "m-0" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            @Html.Hidden("id", u.Id)
+                                            @Html.Hidden("returnUrl", returnUrl)
+                                            if (u.IsActive)
+                                            {
+                                                <button type="submit" class="btn-admin btn-admin-danger btn-admin-sm"
+                                                        onclick="return confirm('Khóa tài khoản @u.Email?');">
+                                                    <i class="bi bi-lock"></i>
+                                                    <span>Khóa</span>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn-admin btn-admin-outline btn-admin-sm"
+                                                        onclick="return confirm('Mở khóa tài khoản @u.Email?');">
+                                                    <i class="bi bi-unlock"></i>
+                                                    <span>Mở khóa</span>
+                                                </button>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary small">—</span>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-3 pb-3">
+            @Html.Partial("_Pager", Model)
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="bi bi-people"></i>
+            <strong>Không tìm thấy người dùng nào</strong>
+            <span>Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc.</span>
+        </div>
+    }
+</div>

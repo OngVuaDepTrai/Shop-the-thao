@@ -1,0 +1,208 @@
+@model ShopTheThao.Models.Order
+
+@{
+    ViewBag.Title = "Chi tiết đơn hàng #" + Model.Id;
+    decimal subTotal = Model.OrderItems != null ? Model.OrderItems.Sum(x => x.UnitPrice * x.Quantity) : 0m;
+
+    string badgeClass;
+    string statusText;
+    switch (Model.Status)
+    {
+        case "Confirmed": badgeClass = "admin-badge-info"; statusText = "Đã xác nhận"; break;
+        case "Shipping": badgeClass = "admin-badge-primary"; statusText = "Đang giao"; break;
+        case "Completed": badgeClass = "admin-badge-active"; statusText = "Hoàn tất"; break;
+        case "Cancelled": badgeClass = "admin-badge-danger"; statusText = "Đã hủy"; break;
+        default: badgeClass = "admin-badge-warning"; statusText = "Chờ xác nhận"; break;
+    }
+}
+
+<div class="admin-page-head no-print">
+    <div>
+        <h4>Đơn hàng #@Model.Id</h4>
+        <p class="subtitle mb-0">Đặt lúc @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="@Url.Action("Index", "Orders", new { area = "Admin" })" class="btn-admin btn-admin-outline">
+            <i class="bi bi-arrow-left"></i>
+            <span>Quay lại</span>
+        </a>
+        <button type="button" onclick="window.print()" class="btn-admin btn-admin-primary">
+            <i class="bi bi-printer"></i>
+            <span>In hóa đơn</span>
+        </button>
+    </div>
+</div>
+
+<div class="no-print">
+    @Html.Partial("_AdminAlerts")
+</div>
+
+<!-- PRINTABLE INVOICE HEADER -->
+<div class="print-only invoice-print-header mb-4">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-3">
+        <div>
+            <h3 class="fw-bold mb-1" style="font-family: 'Playfair Display', Georgia, serif;">SPORTHUB</h3>
+            <div class="small text-secondary">Cửa hàng dụng cụ &amp; thời trang thể thao</div>
+            <div class="small text-secondary">Hotline: 1900 6868 · Email: support@sportshop.vn</div>
+        </div>
+        <div class="text-end">
+            <h4 class="fw-bold mb-1">HÓA ĐƠN BÁN HÀNG</h4>
+            <div>Mã đơn: <strong>#@Model.Id</strong></div>
+            <div class="small text-secondary">Ngày lập: @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- CUSTOMER & SHIPPING INFO -->
+    <div class="col-12 col-lg-7">
+        <div class="admin-card h-100">
+            <div class="admin-card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Thông tin giao hàng</h6>
+                    <span class="admin-badge @badgeClass no-print">@statusText</span>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <small class="text-secondary d-block">Người nhận</small>
+                        <strong>@(string.IsNullOrEmpty(Model.ReceiverName) ? (Model.User != null ? Model.User.FullName : "Khách hàng") : Model.ReceiverName)</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-secondary d-block">Số điện thoại</small>
+                        <strong>@(string.IsNullOrEmpty(Model.Phone) ? "—" : Model.Phone)</strong>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-secondary d-block">Địa chỉ nhận hàng</small>
+                        <span>@(string.IsNullOrEmpty(Model.Address) ? "—" : Model.Address)</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-secondary d-block">Tài khoản đặt hàng</small>
+                        <span>@(Model.User != null ? Model.User.FullName + " (" + Model.User.Email + ")" : "—")</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-secondary d-block">Phương thức thanh toán</small>
+                        <strong>@(Model.PaymentMethod == "Transfer" ? "Chuyển khoản ngân hàng" : "Thanh toán khi nhận hàng (COD)")</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATUS UPDATE -->
+    <div class="col-12 col-lg-5 no-print">
+        <div class="admin-card h-100">
+            <div class="admin-card-body">
+                <h6 class="fw-bold mb-3">Cập nhật trạng thái đơn hàng</h6>
+
+                @if (Model.Status == "Cancelled")
+                {
+                    <div class="admin-alert admin-alert-danger mb-0">
+                        <i class="bi bi-x-circle-fill"></i>
+                        <span>Đơn hàng đã bị hủy và đã hoàn tồn kho. Không thể thay đổi trạng thái.</span>
+                    </div>
+                }
+                else
+                {
+                    using (Html.BeginForm("UpdateStatus", "Orders", new { area = "Admin" }, FormMethod.Post, new { @class = "admin-form" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("id", Model.Id)
+
+                        <div class="mb-3">
+                            <label class="form-label" for="statusSelect">Trạng thái xử lý</label>
+                            <select id="statusSelect" name="status" class="form-select">
+                                <option value="Pending" @(Model.Status == "Pending" ? "selected" : "")>Chờ xác nhận</option>
+                                <option value="Confirmed" @(Model.Status == "Confirmed" ? "selected" : "")>Đã xác nhận</option>
+                                <option value="Shipping" @(Model.Status == "Shipping" ? "selected" : "")>Đang giao hàng</option>
+                                <option value="Completed" @(Model.Status == "Completed" ? "selected" : "")>Hoàn tất</option>
+                                <option value="Cancelled" @(Model.Status == "Cancelled" ? "selected" : "")>Hủy đơn (hoàn kho)</option>
+                            </select>
+                            <small class="form-hint">Nếu chọn "Hủy đơn", số lượng sản phẩm sẽ được hoàn lại kho tự động.</small>
+                        </div>
+
+                        <button type="submit" class="btn-admin btn-admin-primary w-100"
+                                onclick="return document.getElementById('statusSelect').value !== 'Cancelled' || confirm('Xác nhận hủy đơn hàng #@Model.Id và hoàn kho?');">
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Lưu trạng thái</span>
+                        </button>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ORDER ITEMS -->
+<div class="admin-card mt-3">
+    <div class="admin-card-body pb-2">
+        <h6 class="fw-bold mb-0">Danh sách sản phẩm (@(Model.OrderItems != null ? Model.OrderItems.Count : 0))</h6>
+    </div>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Phân loại</th>
+                    <th class="text-end">Đơn giá</th>
+                    <th class="text-center">SL</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.OrderItems != null)
+                {
+                    foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td><strong>@item.ProductName</strong></td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Size))
+                                {
+                                    <span class="admin-badge admin-badge-inactive">Size: @item.Size</span>
+                                }
+                                @if (!string.IsNullOrEmpty(item.Color))
+                                {
+                                    <span class="admin-badge admin-badge-inactive">Màu: @item.Color</span>
+                                }
+                            </td>
+                            <td class="text-end">@item.UnitPrice.ToString("#,##0") ₫</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end fw-semibold">@((item.UnitPrice * item.Quantity).ToString("#,##0")) ₫</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-card-body border-top">
+        <div class="row justify-content-end">
+            <div class="col-12 col-md-5 col-lg-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Tạm tính:</span>
+                    <span>@subTotal.ToString("#,##0") ₫</span>
+                </div>
+                @if (Model.DiscountAmount > 0)
+                {
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">
+                            Giảm giá @(!string.IsNullOrEmpty(Model.CouponCode) ? "(" + Model.CouponCode + ")" : ""):
+                        </span>
+                        <span class="text-danger">-@Model.DiscountAmount.ToString("#,##0") ₫</span>
+                    </div>
+                }
+                <div class="d-flex justify-content-between pt-2 border-top fw-bold fs-5">
+                    <span>Tổng thanh toán:</span>
+                    <span style="color: var(--orange-primary);">@Model.Total.ToString("#,##0") ₫</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="print-only mt-4 pt-3 border-top text-center small text-secondary">
+    Cảm ơn quý khách đã mua sắm tại SportHub!
+</div>

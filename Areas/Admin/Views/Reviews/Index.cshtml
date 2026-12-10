@@ -1,0 +1,271 @@
+@using ShopTheThao.Models
+@using ShopTheThao.ViewModels
+
+@{
+    string tab = ViewBag.Tab ?? "reviews";
+    string status = ViewBag.Status;
+    int? rating = ViewBag.Rating as int?;
+    int unreadContacts = ViewBag.UnreadContacts != null ? (int)ViewBag.UnreadContacts : 0;
+    int pendingReviews = ViewBag.PendingReviews != null ? (int)ViewBag.PendingReviews : 0;
+    var returnUrl = Request.RawUrl;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(status) || rating.HasValue;
+
+    var reviews = ViewBag.Reviews as PagedList<Review>;
+    var contacts = ViewBag.Contacts as PagedList<Contact>;
+}
+
+<div class="admin-page-head">
+    <div>
+        <h4>Đánh giá &amp; Tin nhắn liên hệ</h4>
+        <p class="subtitle mb-0">Kiểm duyệt đánh giá sản phẩm và phản hồi tin nhắn từ khách hàng.</p>
+    </div>
+</div>
+
+@Html.Partial("_AdminAlerts")
+
+<!-- TABS -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="@Url.Action("Index", "Reviews", new { area = "Admin", tab = "reviews" })"
+       class="btn-admin btn-admin-sm @(tab == "reviews" ? "btn-admin-primary" : "btn-admin-outline")">
+        <i class="bi bi-star"></i>
+        <span>Đánh giá sản phẩm @(pendingReviews > 0 ? "(" + pendingReviews + " ẩn)" : "")</span>
+    </a>
+    <a href="@Url.Action("Index", "Reviews", new { area = "Admin", tab = "contacts" })"
+       class="btn-admin btn-admin-sm @(tab == "contacts" ? "btn-admin-primary" : "btn-admin-outline")">
+        <i class="bi bi-chat-left-text"></i>
+        <span>Tin nhắn liên hệ @(unreadContacts > 0 ? "(" + unreadContacts + " mới)" : "")</span>
+    </a>
+</div>
+
+<!-- FILTER -->
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Reviews", new { area = "Admin" })" class="row g-2 align-items-end">
+            <input type="hidden" name="tab" value="@tab" />
+
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control"
+                       placeholder="@(tab == "contacts" ? "Tên, email, nội dung tin nhắn..." : "Sản phẩm, khách hàng, nội dung đánh giá...")" />
+            </div>
+
+            @if (tab == "reviews")
+            {
+                <div class="col-6 col-lg-2">
+                    <label class="form-label" for="rating">Số sao</label>
+                    <select id="rating" name="rating" class="form-select">
+                        <option value="">Tất cả</option>
+                        @for (int i = 5; i >= 1; i--)
+                        {
+                            <option value="@i" @(rating == i ? "selected" : "")>@i sao</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label class="form-label" for="status">Trạng thái</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">Tất cả</option>
+                        <option value="approved" @(status == "approved" ? "selected" : "")>Đang hiển thị</option>
+                        <option value="hidden" @(status == "hidden" ? "selected" : "")>Đang ẩn</option>
+                    </select>
+                </div>
+            }
+            else
+            {
+                <div class="col-6 col-lg-3">
+                    <label class="form-label" for="status">Trạng thái</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">Tất cả</option>
+                        <option value="unread" @(status == "unread" ? "selected" : "")>Chưa đọc</option>
+                        <option value="read" @(status == "read" ? "selected" : "")>Đã đọc</option>
+                    </select>
+                </div>
+            }
+
+            <div class="col-12 col-lg-3 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("Index", "Reviews", new { area = "Admin", tab = tab })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (tab == "reviews")
+{
+    <div class="admin-card">
+        @if (reviews != null && reviews.Items.Any())
+        {
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Khách hàng</th>
+                            <th>Đánh giá</th>
+                            <th>Nội dung</th>
+                            <th>Ngày gửi</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in reviews.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@(r.Product != null ? r.Product.Name : "SP #" + r.ProductId)</strong>
+                                </td>
+                                <td>
+                                    <strong class="d-block">@(r.User != null ? r.User.FullName : "Khách hàng")</strong>
+                                    <small class="text-secondary">@(r.User != null ? r.User.Email : "")</small>
+                                </td>
+                                <td>
+                                    <span class="text-warning text-nowrap">
+                                        @for (int s = 1; s <= 5; s++)
+                                        {
+                                            <i class="bi @(s <= r.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                        }
+                                    </span>
+                                </td>
+                                <td style="max-width:300px;">
+                                    <span>@(string.IsNullOrEmpty(r.Comment) ? "—" : r.Comment)</span>
+                                </td>
+                                <td>@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    @if (r.IsApproved)
+                                    {
+                                        <span class="admin-badge admin-badge-active">Hiển thị</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge admin-badge-inactive">Đang ẩn</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="admin-actions">
+                                        @using (Html.BeginForm("ToggleApprove", "Reviews", new { area = "Admin" }, FormMethod.Post, new { @class = "m-0" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            @Html.Hidden("id", r.Id)
+                                            @Html.Hidden("returnUrl", returnUrl)
+                                            <button type="submit" class="btn-admin btn-admin-outline btn-admin-sm" title="@(r.IsApproved ? "Ẩn đánh giá" : "Duyệt hiển thị")">
+                                                <i class="bi @(r.IsApproved ? "bi-eye-slash" : "bi-eye")"></i>
+                                                <span>@(r.IsApproved ? "Ẩn" : "Duyệt")</span>
+                                            </button>
+                                        }
+                                        @using (Html.BeginForm("Delete", "Reviews", new { area = "Admin" }, FormMethod.Post, new { @class = "m-0" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            @Html.Hidden("id", r.Id)
+                                            @Html.Hidden("returnUrl", returnUrl)
+                                            <button type="submit" class="btn-admin btn-admin-danger btn-admin-sm"
+                                                    onclick="return confirm('Xóa đánh giá này?');">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-3 pb-3">
+                @Html.Partial("_Pager", reviews)
+            </div>
+        }
+        else
+        {
+            <div class="admin-empty">
+                <i class="bi bi-star"></i>
+                <strong>Chưa có đánh giá nào</strong>
+                <span>Đánh giá của khách hàng sẽ hiển thị tại đây.</span>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="admin-card">
+        @if (contacts != null && contacts.Items.Any())
+        {
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Người gửi</th>
+                            <th>Nội dung tin nhắn</th>
+                            <th>Ngày gửi</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in contacts.Items)
+                        {
+                            <tr class="@(!c.IsRead ? "row-low" : "")">
+                                <td>
+                                    <strong class="d-block">@c.Name</strong>
+                                    <small class="text-secondary">@c.Email</small>
+                                </td>
+                                <td style="max-width:420px;">@c.Message</td>
+                                <td>@c.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    @if (c.IsRead)
+                                    {
+                                        <span class="admin-badge admin-badge-inactive">Đã đọc</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge admin-badge-warning">Mới</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="admin-actions">
+                                        @using (Html.BeginForm("ToggleContactRead", "Reviews", new { area = "Admin" }, FormMethod.Post, new { @class = "m-0" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            @Html.Hidden("id", c.Id)
+                                            @Html.Hidden("returnUrl", returnUrl)
+                                            <button type="submit" class="btn-admin btn-admin-outline btn-admin-sm">
+                                                <i class="bi @(c.IsRead ? "bi-envelope" : "bi-envelope-open")"></i>
+                                                <span>@(c.IsRead ? "Chưa đọc" : "Đã đọc")</span>
+                                            </button>
+                                        }
+                                        @using (Html.BeginForm("DeleteContact", "Reviews", new { area = "Admin" }, FormMethod.Post, new { @class = "m-0" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            @Html.Hidden("id", c.Id)
+                                            @Html.Hidden("returnUrl", returnUrl)
+                                            <button type="submit" class="btn-admin btn-admin-danger btn-admin-sm"
+                                                    onclick="return confirm('Xóa tin nhắn liên hệ này?');">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-3 pb-3">
+                @Html.Partial("_Pager", contacts)
+            </div>
+        }
+        else
+        {
+            <div class="admin-empty">
+                <i class="bi bi-chat-left-text"></i>
+                <strong>Chưa có tin nhắn liên hệ nào</strong>
+                <span>Tin nhắn từ trang Liên hệ sẽ hiển thị tại đây.</span>
+            </div>
+        }
+    </div>
+}

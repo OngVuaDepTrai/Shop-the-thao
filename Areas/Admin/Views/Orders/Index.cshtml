@@ -1,0 +1,171 @@
+@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.Order>
+@using System.Collections.Generic
+
+@{
+    ViewBag.Title = "Quản lý đơn hàng";
+    string status = ViewBag.Status;
+    var counts = ViewBag.StatusCounts as Dictionary<string, int> ?? new Dictionary<string, int>();
+    int allCount = ViewBag.AllCount != null ? (int)ViewBag.AllCount : 0;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string)
+        || !string.IsNullOrEmpty(status)
+        || !string.IsNullOrEmpty(ViewBag.FromDate as string)
+        || !string.IsNullOrEmpty(ViewBag.ToDate as string);
+}
+
+<div class="admin-page-head">
+    <div>
+        <h4>Quản lý đơn hàng</h4>
+        <p class="subtitle mb-0">Xem, lọc theo trạng thái, cập nhật tiến độ giao hàng và in hóa đơn.</p>
+    </div>
+</div>
+
+@Html.Partial("_AdminAlerts")
+
+<!-- QUICK STATUS TABS -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="@Url.Action("Index", "Orders", new { area = "Admin" })"
+       class="btn-admin btn-admin-sm @(string.IsNullOrEmpty(status) ? "btn-admin-primary" : "btn-admin-outline")">
+        Tất cả (@allCount)
+    </a>
+    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Pending" })"
+       class="btn-admin btn-admin-sm @(status == "Pending" ? "btn-admin-primary" : "btn-admin-outline")">
+        Chờ xác nhận (@(counts.ContainsKey("Pending") ? counts["Pending"] : 0))
+    </a>
+    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Confirmed" })"
+       class="btn-admin btn-admin-sm @(status == "Confirmed" ? "btn-admin-primary" : "btn-admin-outline")">
+        Đã xác nhận (@(counts.ContainsKey("Confirmed") ? counts["Confirmed"] : 0))
+    </a>
+    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Shipping" })"
+       class="btn-admin btn-admin-sm @(status == "Shipping" ? "btn-admin-primary" : "btn-admin-outline")">
+        Đang giao (@(counts.ContainsKey("Shipping") ? counts["Shipping"] : 0))
+    </a>
+    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Completed" })"
+       class="btn-admin btn-admin-sm @(status == "Completed" ? "btn-admin-primary" : "btn-admin-outline")">
+        Hoàn tất (@(counts.ContainsKey("Completed") ? counts["Completed"] : 0))
+    </a>
+    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Cancelled" })"
+       class="btn-admin btn-admin-sm @(status == "Cancelled" ? "btn-admin-primary" : "btn-admin-outline")">
+        Đã hủy (@(counts.ContainsKey("Cancelled") ? counts["Cancelled"] : 0))
+    </a>
+</div>
+
+<!-- FILTER -->
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Orders", new { area = "Admin" })" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Mã đơn, tên người nhận, SĐT..." />
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="status">Trạng thái</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="Pending" @(status == "Pending" ? "selected" : "")>Chờ xác nhận</option>
+                    <option value="Confirmed" @(status == "Confirmed" ? "selected" : "")>Đã xác nhận</option>
+                    <option value="Shipping" @(status == "Shipping" ? "selected" : "")>Đang giao</option>
+                    <option value="Completed" @(status == "Completed" ? "selected" : "")>Hoàn tất</option>
+                    <option value="Cancelled" @(status == "Cancelled" ? "selected" : "")>Đã hủy</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="fromDate">Từ ngày</label>
+                <input type="date" id="fromDate" name="fromDate" value="@ViewBag.FromDate" class="form-control" />
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="toDate">Đến ngày</label>
+                <input type="date" id="toDate" name="toDate" value="@ViewBag.ToDate" class="form-control" />
+            </div>
+
+            <div class="col-6 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("Index", "Orders", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ORDERS TABLE -->
+<div class="admin-card">
+    @if (Model.Items.Any())
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Người nhận</th>
+                        <th>Ngày đặt</th>
+                        <th>Thanh toán</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model.Items)
+                    {
+                        string badgeClass;
+                        string statusText;
+                        switch (o.Status)
+                        {
+                            case "Confirmed": badgeClass = "admin-badge-info"; statusText = "Đã xác nhận"; break;
+                            case "Shipping": badgeClass = "admin-badge-primary"; statusText = "Đang giao"; break;
+                            case "Completed": badgeClass = "admin-badge-active"; statusText = "Hoàn tất"; break;
+                            case "Cancelled": badgeClass = "admin-badge-danger"; statusText = "Đã hủy"; break;
+                            default: badgeClass = "admin-badge-warning"; statusText = "Chờ xác nhận"; break;
+                        }
+                        <tr>
+                            <td>
+                                <a href="@Url.Action("Details", "Orders", new { area = "Admin", id = o.Id })" class="admin-code">
+                                    #@o.Id
+                                </a>
+                            </td>
+                            <td>
+                                <strong class="d-block">@(string.IsNullOrEmpty(o.ReceiverName) ? (o.User != null ? o.User.FullName : "Khách hàng") : o.ReceiverName)</strong>
+                                <small class="text-secondary">@o.Phone</small>
+                            </td>
+                            <td>@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <span class="admin-badge admin-badge-inactive">
+                                    @(o.PaymentMethod == "Transfer" ? "Chuyển khoản" : "COD")
+                                </span>
+                            </td>
+                            <td class="text-end fw-semibold">@o.Total.ToString("#,##0") ₫</td>
+                            <td><span class="admin-badge @badgeClass">@statusText</span></td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a href="@Url.Action("Details", "Orders", new { area = "Admin", id = o.Id })"
+                                       class="btn-admin btn-admin-outline btn-admin-sm">
+                                        <i class="bi bi-eye"></i>
+                                        <span>Chi tiết</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-3 pb-3">
+            @Html.Partial("_Pager", Model)
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="bi bi-receipt"></i>
+            <strong>Không tìm thấy đơn hàng nào</strong>
+            <span>Thử thay đổi từ khóa hoặc bộ lọc trạng thái.</span>
+        </div>
+    }
+</div>
