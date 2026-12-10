@@ -1,0 +1,264 @@
+@model ShopTheThao.ViewModels.ReportViewModel
+@using Newtonsoft.Json
+
+@{
+    ViewBag.Title = "Báo cáo thống kê";
+    var fromStr = Model.FromDate.ToString("yyyy-MM-dd");
+    var toStr = Model.ToDate.ToString("yyyy-MM-dd");
+}
+
+<div class="admin-page-head">
+    <div>
+        <h4>Báo cáo thống kê</h4>
+        <p class="subtitle mb-0">Thống kê doanh thu, đơn hàng và xuất dữ liệu Excel / CSV.</p>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="@Url.Action("ExportCsv", "Reports", new { area = "Admin", fromDate = fromStr, toDate = toStr, groupBy = Model.GroupBy, type = "revenue" })"
+           class="btn-admin btn-admin-outline">
+            <i class="bi bi-filetype-csv"></i>
+            <span>Xuất CSV</span>
+        </a>
+        <a href="@Url.Action("ExportExcel", "Reports", new { area = "Admin", fromDate = fromStr, toDate = toStr, groupBy = Model.GroupBy, type = "revenue" })"
+           class="btn-admin btn-admin-primary">
+            <i class="bi bi-file-earmark-excel"></i>
+            <span>Xuất Excel</span>
+        </a>
+    </div>
+</div>
+
+<!-- FILTER -->
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Reports", new { area = "Admin" })" class="row g-2 align-items-end">
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="fromDate">Từ ngày</label>
+                <input type="date" id="fromDate" name="fromDate" value="@fromStr" class="form-control" />
+            </div>
+
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="toDate">Đến ngày</label>
+                <input type="date" id="toDate" name="toDate" value="@toStr" class="form-control" />
+            </div>
+
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="groupBy">Nhóm theo</label>
+                <select id="groupBy" name="groupBy" class="form-select">
+                    <option value="day" @(Model.GroupBy == "day" ? "selected" : "")>Theo ngày</option>
+                    <option value="month" @(Model.GroupBy == "month" ? "selected" : "")>Theo tháng</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Xem báo cáo</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- SUMMARY KPI -->
+<div class="row g-3 mb-3">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary fw-medium">Tổng doanh thu</span>
+                <span class="stat-icon"><i class="bi bi-cash-stack"></i></span>
+            </div>
+            <div class="stat-value">@Model.TotalRevenue.ToString("#,##0") ₫</div>
+            <small class="text-secondary">Giảm giá đã áp dụng: @Model.TotalDiscount.ToString("#,##0") ₫</small>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary fw-medium">Tổng đơn hàng</span>
+                <span class="stat-icon"><i class="bi bi-receipt"></i></span>
+            </div>
+            <div class="stat-value">@Model.TotalOrders</div>
+            <small class="text-secondary">@Model.CompletedOrders hoàn tất · @Model.CancelledOrders đã hủy</small>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary fw-medium">Giá trị TB / đơn</span>
+                <span class="stat-icon"><i class="bi bi-calculator"></i></span>
+            </div>
+            <div class="stat-value">@Model.AverageOrderValue.ToString("#,##0") ₫</div>
+            <small class="text-secondary">Tính trên đơn hợp lệ</small>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary fw-medium">Xuất dữ liệu khác</span>
+                <span class="stat-icon"><i class="bi bi-download"></i></span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a href="@Url.Action("ExportExcel", "Reports", new { area = "Admin", fromDate = fromStr, toDate = toStr, type = "orders" })"
+                   class="btn-admin btn-admin-outline btn-admin-sm">Đơn hàng (.xls)</a>
+                <a href="@Url.Action("ExportCsv", "Reports", new { area = "Admin", fromDate = fromStr, toDate = toStr, type = "orders" })"
+                   class="btn-admin btn-admin-outline btn-admin-sm">Đơn hàng (.csv)</a>
+                <a href="@Url.Action("ExportExcel", "Reports", new { area = "Admin", fromDate = fromStr, toDate = toStr, type = "products" })"
+                   class="btn-admin btn-admin-outline btn-admin-sm">Top SP (.xls)</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CHART -->
+<div class="admin-card mb-3">
+    <div class="admin-card-body">
+        <h6 class="fw-bold mb-3">Biểu đồ doanh thu (@Model.FromDate.ToString("dd/MM/yyyy") – @Model.ToDate.ToString("dd/MM/yyyy"))</h6>
+        <div class="admin-chart-box">
+            <canvas id="reportChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- PERIOD TABLE -->
+    <div class="col-12 col-xl-7">
+        <div class="admin-card h-100">
+            <div class="admin-card-body pb-2">
+                <h6 class="fw-bold mb-0">Chi tiết doanh thu @(Model.GroupBy == "month" ? "theo tháng" : "theo ngày")</h6>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Kỳ</th>
+                            <th class="text-center">Số đơn</th>
+                            <th class="text-end">Giảm giá</th>
+                            <th class="text-end">Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.PeriodRows)
+                        {
+                            <tr>
+                                <td><strong>@row.Label</strong></td>
+                                <td class="text-center">@row.OrderCount</td>
+                                <td class="text-end text-secondary">@row.DiscountTotal.ToString("#,##0") ₫</td>
+                                <td class="text-end fw-semibold">@row.Revenue.ToString("#,##0") ₫</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP PRODUCTS IN RANGE -->
+    <div class="col-12 col-xl-5">
+        <div class="admin-card h-100">
+            <div class="admin-card-body pb-2 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0">Top sản phẩm trong kỳ</h6>
+                <a href="@Url.Action("ExportCsv", "Reports", new { area = "Admin", fromDate = fromStr, toDate = toStr, type = "products" })"
+                   class="small fw-semibold" style="color: var(--orange-primary);">Xuất CSV</a>
+            </div>
+            @if (Model.TopProducts.Any())
+            {
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th class="text-center">SL</th>
+                                <th class="text-end">Doanh thu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.TopProducts)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong class="d-block">@p.Name</strong>
+                                        <small class="text-secondary">@p.Code</small>
+                                    </td>
+                                    <td class="text-center fw-semibold">@p.SoldQuantity</td>
+                                    <td class="text-end fw-semibold">@p.Revenue.ToString("#,##0") ₫</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="admin-empty">
+                    <i class="bi bi-bar-chart"></i>
+                    <strong>Không có dữ liệu bán hàng trong kỳ</strong>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            if (typeof Chart === 'undefined') return;
+            var labels = @Html.Raw(JsonConvert.SerializeObject(Model.PeriodRows.Select(r => r.Label)));
+            var revenues = @Html.Raw(JsonConvert.SerializeObject(Model.PeriodRows.Select(r => r.Revenue)));
+            var counts = @Html.Raw(JsonConvert.SerializeObject(Model.PeriodRows.Select(r => r.OrderCount)));
+
+            new Chart(document.getElementById('reportChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Doanh thu (₫)',
+                            data: revenues,
+                            borderColor: '#EA580C',
+                            backgroundColor: 'rgba(234, 88, 12, 0.14)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Số đơn hàng',
+                            data: counts,
+                            borderColor: '#1C1410',
+                            backgroundColor: '#1C1410',
+                            tension: 0.3,
+                            borderWidth: 2,
+                            borderDash: [4, 4],
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (v) {
+                                    return v >= 1000000 ? (v / 1000000) + 'tr' : Number(v).toLocaleString('vi-VN');
+                                }
+                            }
+                        },
+                        y1: {
+                            beginAtZero: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

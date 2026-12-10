@@ -1016,3 +1016,62 @@ button.admin-badge {
 a.admin-stat-card:hover {
     border-color: var(--orange-primary);
 }
+
+/* ========================================
+   DASHBOARD CHARTS, ORDER BADGES & PRINT
+   ======================================== */
+
+.admin-badge-info {
+    background: rgba(14, 165, 233, 0.12);
+    color: #0369A1;
+}
+
+.admin-badge-primary {
+    background: var(--orange-subtle);
+    color: var(--orange-secondary);
+}
+
+.admin-chart-box {
+    position: relative;
+    height: 310px;
+}
+
+.admin-chart-box-sm {
+    height: 280px;
+}
+
+.print-only {
+    display: none;
+}
+
+@media print {
+    body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+    }
+
+    .admin-sidebar,
+    .admin-topbar,
+    .admin-footer,
+    .sidebar-overlay,
+    .no-print {
+        display: none !important;
+    }
+
+    .admin-main {
+        margin-left: 0 !important;
+    }
+
+    .admin-content {
+        padding: 0 !important;
+    }
+
+    .admin-card {
+        border: 1px solid #D1D5DB !important;
+        box-shadow: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+}
