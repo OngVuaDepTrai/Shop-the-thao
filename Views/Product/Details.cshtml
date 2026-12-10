@@ -4,7 +4,7 @@
     var vn = new System.Globalization.CultureInfo("vi-VN");
     var onSale = Model.Product.SalePrice.HasValue && Model.Product.SalePrice.Value < Model.Product.Price;
     var nowPrice = onSale ? Model.Product.SalePrice.Value : Model.Product.Price;
-    var mainImg = Model.GalleryImages.Any() ? Model.GalleryImages.First() : "/Content/images/placeholder.jpg";
+    var mainImg = Model.GalleryImages.Any() ? Model.GalleryImages.First() : null;
     var variants = Model.Product.ProductVariants != null
         ? Model.Product.ProductVariants.OrderBy(v => v.Id).ToList()
         : new System.Collections.Generic.List<ShopTheThao.Models.ProductVariant>();
@@ -30,7 +30,17 @@
         <!-- Col Left: Studio Gallery Showcase -->
         <div class="col-lg-6">
             <div class="product-gallery-main">
-                <img id="mainProductImage" src="@mainImg" alt="@Model.Product.Name" />
+                @if (!string.IsNullOrEmpty(mainImg))
+                {
+                    <img id="mainProductImage" src="@mainImg" alt="@Model.Product.Name" />
+                }
+                else
+                {
+                    <div class="d-flex flex-column align-items-center justify-content-center h-100 py-5 text-muted">
+                        <i class="bi bi-trophy-fill text-orange" style="font-size: 4rem; opacity: 0.7;"></i>
+                        <span class="small mt-2">Đang cập nhật hình ảnh</span>
+                    </div>
+                }
                 @if (onSale)
                 {
                     <span class="p-badge">Ưu đãi -@(100 - (int)(Model.Product.SalePrice.Value * 100 / Model.Product.Price))%</span>

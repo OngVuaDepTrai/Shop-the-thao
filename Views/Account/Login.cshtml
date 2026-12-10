@@ -55,29 +55,32 @@
         Chưa có tài khoản? <a href="@Url.Action("Register")" class="fw-semibold text-orange text-decoration-underline">Đăng ký ngay</a>
     </p>
 
-    <!-- Tài khoản mẫu để test nhanh -->
-    <div class="demo-accounts-box">
-        <div class="demo-accounts-title">
-            <i class="bi bi-key-fill text-orange"></i>
-            <span>Tài khoản dùng thử nhanh</span>
-        </div>
-
-        <div class="demo-acc-item">
-            <div>
-                <div class="demo-acc-role">Quản trị viên (Admin)</div>
-                <div class="demo-acc-cred">admin@sportshop.vn / Admin@123</div>
+    <!-- Tài khoản mẫu để test nhanh (chỉ hiện khi compilation debug="true") -->
+    @if (Context.IsDebuggingEnabled)
+    {
+        <div class="demo-accounts-box">
+            <div class="demo-accounts-title">
+                <i class="bi bi-key-fill text-orange"></i>
+                <span>Tài khoản dùng thử nhanh</span>
             </div>
-            <button type="button" class="btn-fill-demo" onclick="fillDemoLogin('admin@sportshop.vn', 'Admin@123')">Điền nhanh</button>
-        </div>
 
-        <div class="demo-acc-item">
-            <div>
-                <div class="demo-acc-role">Khách hàng (Customer)</div>
-                <div class="demo-acc-cred">khach@sportshop.vn / Khach@123</div>
+            <div class="demo-acc-item">
+                <div>
+                    <div class="demo-acc-role">Quản trị viên (Admin)</div>
+                    <div class="demo-acc-cred">admin@sportshop.vn / Admin@123</div>
+                </div>
+                <button type="button" class="btn-fill-demo" onclick="fillDemoLogin('admin@sportshop.vn', 'Admin@123')">Điền nhanh</button>
             </div>
-            <button type="button" class="btn-fill-demo" onclick="fillDemoLogin('khach@sportshop.vn', 'Khach@123')">Điền nhanh</button>
+
+            <div class="demo-acc-item">
+                <div>
+                    <div class="demo-acc-role">Khách hàng (Customer)</div>
+                    <div class="demo-acc-cred">khach@sportshop.vn / Khach@123</div>
+                </div>
+                <button type="button" class="btn-fill-demo" onclick="fillDemoLogin('khach@sportshop.vn', 'Khach@123')">Điền nhanh</button>
+            </div>
         </div>
-    </div>
+    }
 </div>
 
 <script>

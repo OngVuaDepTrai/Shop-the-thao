@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="vi" data-bs-theme="light">
 <head>
@@ -138,15 +138,21 @@
                     <span>Người dùng</span>
                 </a>
 
+                @{
+                    var isContactsTab = currentController == "Contacts"
+                        || (currentController == "Reviews" && string.Equals(Request.QueryString["tab"], "contacts", System.StringComparison.OrdinalIgnoreCase));
+                    var isReviewsTab = currentController == "Reviews" && !isContactsTab;
+                }
+
                 <a href="@Url.Action("Index", "Reviews", new { area = "Admin" })"
-                   class="sidebar-link @(currentController == "Reviews" ? "active" : "")">
+                   class="sidebar-link @(isReviewsTab ? "active" : "")">
 
                     <i class="bi bi-star"></i>
                     <span>Đánh giá</span>
                 </a>
 
                 <a href="@Url.Action("Index", "Contacts", new { area = "Admin" })"
-                   class="sidebar-link @(currentController == "Contacts" ? "active" : "")">
+                   class="sidebar-link @(isContactsTab ? "active" : "")">
 
                     <i class="bi bi-chat-left-text"></i>
                     <span>Liên hệ</span>

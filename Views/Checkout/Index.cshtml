@@ -1,4 +1,4 @@
-﻿@model ShopTheThao.ViewModels.CheckoutViewModel
+@model ShopTheThao.ViewModels.CheckoutViewModel
 @using ShopTheThao.Helpers
 @{ ViewBag.Title = "Thanh toán"; }
 <link href="~/Content/css/cart.css" rel="stylesheet" />
@@ -47,7 +47,7 @@
             <div class="col-lg-5">
                 <div class="shop-box">
                     <h5 class="mb-3">Đơn hàng của bạn</h5>
-                    @foreach (var item in Model.Items)
+                    @foreach (var item in Model.Items ?? new List<ShopTheThao.Models.CartItem>())
                     {
                         var p = item.ProductVariant.Product;
                         <div class="sum-line small">

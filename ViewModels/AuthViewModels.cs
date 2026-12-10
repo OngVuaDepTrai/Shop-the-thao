@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace ShopTheThao.ViewModels
 {
@@ -18,11 +18,12 @@ namespace ShopTheThao.ViewModels
     public class RegisterViewModel
     {
         [Required(ErrorMessage = "Vui lòng nhập họ tên")]
-        [StringLength(100)]
+        [StringLength(100, ErrorMessage = "Họ tên tối đa 100 ký tự")]
         public string FullName { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập email")]
         [EmailAddress(ErrorMessage = "Email không hợp lệ")]
+        [StringLength(150, ErrorMessage = "Email tối đa 150 ký tự")]
         public string Email { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
@@ -46,6 +47,7 @@ namespace ShopTheThao.ViewModels
         public string Email { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập số điện thoại đã đăng ký")]
+        [RegularExpression(@"^0\d{9}$", ErrorMessage = "Số điện thoại gồm 10 số, bắt đầu bằng 0")]
         public string Phone { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập mật khẩu mới")]
@@ -64,13 +66,13 @@ namespace ShopTheThao.ViewModels
         public string AvatarUrl { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập họ tên")]
-        [StringLength(100)]
+        [StringLength(100, ErrorMessage = "Họ tên tối đa 100 ký tự")]
         public string FullName { get; set; }
 
         [RegularExpression(@"^0\d{9}$", ErrorMessage = "Số điện thoại không hợp lệ")]
         public string Phone { get; set; }
 
-        [StringLength(250)]
+        [StringLength(250, ErrorMessage = "Địa chỉ tối đa 250 ký tự")]
         public string Address { get; set; }
     }
 

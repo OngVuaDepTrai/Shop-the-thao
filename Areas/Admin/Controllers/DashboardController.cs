@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -126,7 +126,7 @@ namespace ShopTheThao.Areas.Admin.Controllers
                     ImageUrl = ProductImage.For(p),
                     Price = p.SalePrice ?? p.Price,
                     SoldQuantity = p.SoldCount,
-                    Revenue = rev != null ? rev.Revenue : p.SoldCount * (p.SalePrice ?? p.Price)
+                    Revenue = rev != null ? rev.Revenue : 0m
                 });
             }
 

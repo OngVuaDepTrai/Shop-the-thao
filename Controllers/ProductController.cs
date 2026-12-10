@@ -161,8 +161,11 @@ namespace ShopTheThao.Controllers
                 .OrderBy(c => c)
                 .ToList();
 
-            // Reviews
-            var reviews = product.Reviews.OrderByDescending(r => r.CreatedAt).ToList();
+            // Reviews (chỉ hiển thị đánh giá đã được duyệt IsApproved = true)
+            var reviews = product.Reviews
+                .Where(r => r.IsApproved)
+                .OrderByDescending(r => r.CreatedAt)
+                .ToList();
             double avgRating = reviews.Any() ? reviews.Average(r => r.Rating) : 5.0;
 
             var vm = new ProductDetailsViewModel
@@ -192,14 +195,26 @@ namespace ShopTheThao.Controllers
             var currentUserId = User.UserId();
             if (currentUserId <= 0) return RedirectToAction("Login", "Account");
 
+            if (string.IsNullOrWhiteSpace(comment))
+            {
+                TempData["Error"] = "Vui lòng nhập nội dung nhận xét trước khi gửi đánh giá.";
+                return RedirectToAction("Details", new { id = productId });
+            }
+
+            if (db.Reviews.Any(r => r.UserId == currentUserId && r.ProductId == productId))
+            {
+                TempData["Error"] = "Bạn đã gửi đánh giá cho sản phẩm này rồi.";
+                return RedirectToAction("Details", new { id = productId });
+            }
+
             var review = new Review
             {
                 ProductId = productId,
                 UserId = currentUserId,
                 Rating = Math.Max(1, Math.Min(5, rating)),
-                Comment = comment?.Trim(),
+                Comment = comment.Trim(),
                 CreatedAt = DateTime.Now,
-                IsApproved = true // Tự duyệt cho đồ án sinh viên để hiển thị ngay
+                IsApproved = true
             };
 
             db.Reviews.Add(review);

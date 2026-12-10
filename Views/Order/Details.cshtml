@@ -1,4 +1,4 @@
-﻿@model ShopTheThao.Models.Order
+@model ShopTheThao.Models.Order
 @using ShopTheThao.Helpers
 @{
     ViewBag.Title = "Chi tiết đơn #" + Model.Id;
@@ -10,8 +10,6 @@
 
 <div class="wrap py-4">
     <h2 class="shop-title">Đơn hàng #@Model.Id</h2>
-
-    @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 
     <div class="shop-box mb-3">
         @if (Model.Status == "Cancelled")

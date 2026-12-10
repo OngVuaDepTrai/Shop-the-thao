@@ -3,6 +3,10 @@
     ViewBag.Title = "Trang chủ";
     var vn = new System.Globalization.CultureInfo("vi-VN");
     var spotlightProduct = Model.NewProducts != null && Model.NewProducts.Any() ? Model.NewProducts.First() : null;
+    var activeBanners = Model.Banners != null
+        ? Model.Banners.Where(b => !string.IsNullOrWhiteSpace(b.ImageUrl)).ToList()
+        : new System.Collections.Generic.List<ShopTheThao.Models.Banner>();
+    var primaryBanner = Model.Banners != null ? Model.Banners.FirstOrDefault() : null;
 
     var catImages = new System.Collections.Generic.Dictionary<string, string> {
         { "bong-da", "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=700&auto=format&fit=crop&q=80" },
@@ -22,7 +26,7 @@
         <div class="editorial-hero-grid">
             <div class="editorial-hero-copy">
                 <div>
-                    <span class="editorial-hero-kicker">BỘ SƯU TẬP XUÂN HÈ / 2026</span>
+                    <span class="editorial-hero-kicker">@(primaryBanner != null && !string.IsNullOrWhiteSpace(primaryBanner.Title) ? primaryBanner.Title.ToUpper() : "BỘ SƯU TẬP XUÂN HÈ / 2026")</span>
                     <h1 class="editorial-hero-title">
                         Dấu ấn riêng.<br />
                         <em>Bản lĩnh vĩnh cửu.</em>
@@ -31,7 +35,7 @@
                         Không chỉ là một món đồ thể thao. Đây là sự khởi đầu cho hành trình chinh phục mọi giới hạn với chất liệu tuyển chọn và thiết kế vượt thời gian.
                     </p>
                     <div class="d-flex flex-wrap align-items-center gap-3">
-                        <a class="btn-orange" href="@Url.Action("Index", "Product")">
+                        <a class="btn-orange" href="@(primaryBanner != null && !string.IsNullOrWhiteSpace(primaryBanner.Link) ? primaryBanner.Link : Url.Action("Index", "Product"))">
                             <span>Khám phá bộ sưu tập</span>
                             <i class="bi bi-arrow-up-right"></i>
                         </a>
@@ -73,6 +77,54 @@
             </div>
         </div>
     </section>
+
+    <!-- 1b. Dynamic Admin Banner Slider (Hiển thị khi Admin thêm banner có ảnh) -->
+    @if (activeBanners.Any())
+    {
+        <section class="sec mt-4">
+            <div id="adminBannerCarousel" class="carousel slide overflow-hidden rounded-4 border" data-bs-ride="carousel" style="border-color: var(--line-border) !important;">
+                @if (activeBanners.Count > 1)
+                {
+                    <div class="carousel-indicators">
+                        @for (int i = 0; i < activeBanners.Count; i++)
+                        {
+                            <button type="button" data-bs-target="#adminBannerCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Banner @(i + 1)"></button>
+                        }
+                    </div>
+                }
+                <div class="carousel-inner">
+                    @for (int i = 0; i < activeBanners.Count; i++)
+                    {
+                        var bn = activeBanners[i];
+                        var bnUrl = !string.IsNullOrWhiteSpace(bn.Link) ? bn.Link : Url.Action("Index", "Product");
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <a href="@bnUrl" class="d-block position-relative" style="max-height: 380px; overflow: hidden;">
+                                <img src="@Url.Content(bn.ImageUrl)" class="d-block w-100" alt="@bn.Title" style="height: 360px; object-fit: cover;" />
+                                @if (!string.IsNullOrWhiteSpace(bn.Title))
+                                {
+                                    <div class="position-absolute bottom-0 start-0 end-0 p-4 text-white" style="background: linear-gradient(transparent, rgba(22, 18, 14, 0.78));">
+                                        <span class="eyebrow eyebrow-light mb-1">NỔI BẬT</span>
+                                        <h3 class="editorial-heading text-white mb-0">@bn.Title</h3>
+                                    </div>
+                                }
+                            </a>
+                        </div>
+                    }
+                </div>
+                @if (activeBanners.Count > 1)
+                {
+                    <button class="carousel-control-prev" type="button" data-bs-target="#adminBannerCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Trước</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#adminBannerCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Sau</span>
+                    </button>
+                }
+            </div>
+        </section>
+    }
 
     <!-- 2. Editorial Philosophy Statement -->
     <section class="editorial-philosophy" id="philosophy">
@@ -233,6 +285,29 @@
             }
         </div>
     </section>
+
+    <!-- 7b. Seasonal Sale Products -->
+    @if (Model.SaleProducts != null && Model.SaleProducts.Any())
+    {
+        <section class="sec">
+            <div class="sec-head">
+                <div>
+                    <span class="eyebrow">ƯU ĐÃI GIỚI HẠN</span>
+                    <h2>Đang khuyến mãi</h2>
+                </div>
+                <a class="sec-link-pill" href="@Url.Action("Index", "Product", new { OnSale = true })">
+                    <span>Săn ưu đãi</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="p-grid">
+                @foreach (var p in Model.SaleProducts.Take(4))
+                {
+                    @Html.Partial("_ProductCard", p)
+                }
+            </div>
+        </section>
+    }
 
     <!-- 8. Exclusive Membership CTA with Liquid Glass Card (SPORTHUB PRIVÉ) -->
     <section class="sec mb-5">

@@ -1,4 +1,4 @@
-﻿/* =====================================================================
+/* =====================================================================
    ĐỒ ÁN: WEBSITE QUẢN LÝ MẶT HÀNG THỂ THAO (ShopTheThao - ASP.NET MVC 5)
    File: SportShop.sql  |  SQL Server / LocalDB
    Cách chạy: mở bằng SSMS, kết nối (localdb)\MSSQLLocalDB rồi bấm Execute (F5).
@@ -270,6 +270,103 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Coupons)
 GO
 IF NOT EXISTS (SELECT 1 FROM dbo.Banners)
     INSERT INTO dbo.Banners (Title, SortOrder, IsActive) VALUES (N'Trang bị cho mọi buổi tập', 1, 1);
+GO
+
+-- Bổ sung sản phẩm mẫu mở rộng (SP005 - SP012) để phủ đủ 5 danh mục & test phân trang/tồn kho
+IF NOT EXISTS (SELECT 1 FROM dbo.Products WHERE Code = N'SP005')
+BEGIN
+    DECLARE @bd2 INT = (SELECT TOP 1 Id FROM dbo.Categories WHERE Slug = N'bong-da');
+    DECLARE @cb2 INT = (SELECT TOP 1 Id FROM dbo.Categories WHERE Slug = N'chay-bo');
+    DECLARE @gy2 INT = (SELECT TOP 1 Id FROM dbo.Categories WHERE Slug = N'gym');
+    DECLARE @cl2 INT = (SELECT TOP 1 Id FROM dbo.Categories WHERE Slug = N'cau-long');
+    DECLARE @pk2 INT = (SELECT TOP 1 Id FROM dbo.Categories WHERE Slug = N'phu-kien');
+    DECLARE @nike2 INT = (SELECT TOP 1 Id FROM dbo.Brands WHERE Name = N'Nike');
+    DECLARE @adi2  INT = (SELECT TOP 1 Id FROM dbo.Brands WHERE Name = N'Adidas');
+    DECLARE @puma2 INT = (SELECT TOP 1 Id FROM dbo.Brands WHERE Name = N'Puma');
+    DECLARE @yon2  INT = (SELECT TOP 1 Id FROM dbo.Brands WHERE Name = N'Yonex');
+
+    INSERT INTO dbo.Products (Code, Name, Slug, Description, Price, SalePrice, CategoryId, BrandId, IsFeatured, SoldCount) VALUES
+     (N'SP005', N'Giày đá bóng Adidas Predator Accuracy', N'adidas-predator-accuracy', N'Kiểm soát bóng tối ưu với vùng tiếp xúc cao su nổi cho sân cỏ nhân tạo.', 2750000, 2390000, @bd2, @adi2, 1, 52),
+     (N'SP006', N'Giày chạy bộ Nike Pegasus 41', N'nike-pegasus-41', N'Đệm ReactX kết hợp túi khí Air Zoom đàn hồi cho bài chạy hàng ngày.', 3400000, 2990000, @cb2, @nike2, 1, 78),
+     (N'SP007', N'Quần short chạy bộ Nike Dri-FIT 5"', N'quan-short-nike-drifit', N'Chất liệu siêu nhẹ thoát ẩm nhanh, có túi khóa kéo phía sau.', 890000, 750000, @cb2, @nike2, 0, 46),
+     (N'SP008', N'Áo tập gym Adidas Techfit Compression', N'ao-gym-adidas-techfit', N'Ôm sát hỗ trợ cơ bắp, công nghệ AEROREADY khô thoáng suốt buổi tập.', 950000, NULL, @gy2, @adi2, 0, 61),
+     (N'SP009', N'Giày cầu lông Yonex Power Cushion 65Z', N'yonex-power-cushion-65z', N'Đệm giảm chấn Power Cushion+ bảo vệ gót chân, đế bám sân chống trượt.', 2650000, 2350000, @cl2, @yon2, 1, 34),
+     (N'SP010', N'Bóng đá thi đấu Puma Orbita 5', N'bong-da-puma-orbita-5', N'Bóng chuẩn size 5, độ nảy ổn định và bề mặt PU bền bỉ.', 680000, NULL, @bd2, @puma2, 0, 29),
+     (N'SP011', N'Balo thể thao Nike Brasilia 24L', N'balo-nike-brasilia-24l', N'Ngăn đựng giày riêng biệt, chất vải chống thấm nhẹ tiện dụng mang đi tập.', 1150000, 990000, @pk2, @nike2, 0, 44),
+     (N'SP012', N'Bình nước thể thao Adidas Performance 750ml', N'binh-nuoc-adidas-750ml', N'Nhựa không BPA an toàn, vạch chia dung tích rõ nét.', 290000, NULL, @pk2, @adi2, 0, 85);
+
+    INSERT INTO dbo.ProductVariants (ProductId, Size, Color, Stock)
+    SELECT p.Id, s.Size, N'Đen', 12
+    FROM dbo.Products p
+    CROSS JOIN (VALUES (N'40'), (N'41'), (N'42')) AS s(Size)
+    WHERE p.Code IN (N'SP005', N'SP006', N'SP009');
+
+    INSERT INTO dbo.ProductVariants (ProductId, Size, Color, Stock)
+    SELECT p.Id, s.Size, N'Xám', 18
+    FROM dbo.Products p
+    CROSS JOIN (VALUES (N'M'), (N'L'), (N'XL')) AS s(Size)
+    WHERE p.Code IN (N'SP007', N'SP008');
+
+    INSERT INTO dbo.ProductVariants (ProductId, Size, Color, Stock)
+    SELECT p.Id, N'FreeSize', N'Đen', 4
+    FROM dbo.Products p
+    WHERE p.Code IN (N'SP010', N'SP011', N'SP012');
+END
+GO
+
+-- Đơn hàng, đánh giá và liên hệ mẫu để Dashboard, Báo cáo và Quản trị hiển thị dữ liệu thật ngay
+IF NOT EXISTS (SELECT 1 FROM dbo.Orders)
+BEGIN
+    DECLARE @custId INT = (SELECT TOP 1 Id FROM dbo.Users WHERE Email = N'khach@sportshop.vn');
+    DECLARE @p1 INT = (SELECT TOP 1 Id FROM dbo.Products WHERE Code = N'SP001');
+    DECLARE @p2 INT = (SELECT TOP 1 Id FROM dbo.Products WHERE Code = N'SP002');
+    DECLARE @p3 INT = (SELECT TOP 1 Id FROM dbo.Products WHERE Code = N'SP003');
+    DECLARE @p4 INT = (SELECT TOP 1 Id FROM dbo.Products WHERE Code = N'SP004');
+
+    IF @custId IS NOT NULL AND @p1 IS NOT NULL
+    BEGIN
+        INSERT INTO dbo.Orders (UserId, OrderDate, Status, ReceiverName, Phone, Address, PaymentMethod, CouponCode, DiscountAmount, Total)
+        VALUES (@custId, DATEADD(DAY, -5, GETDATE()), N'Completed', N'Khách hàng mẫu', N'0900000002', N'140 Lê Trọng Tấn, Q. Tân Phú, TP.HCM', N'COD', N'SPORT10', 219000, 1971000);
+        DECLARE @o1 INT = SCOPE_IDENTITY();
+        INSERT INTO dbo.OrderItems (OrderId, ProductId, ProductName, Size, Color, UnitPrice, Quantity)
+        VALUES (@o1, @p1, N'Giày đá bóng Nike Mercurial', N'41', N'Cam', 2190000, 1);
+
+        INSERT INTO dbo.Orders (UserId, OrderDate, Status, ReceiverName, Phone, Address, PaymentMethod, CouponCode, DiscountAmount, Total)
+        VALUES (@custId, DATEADD(DAY, -2, GETDATE()), N'Shipping', N'Khách hàng mẫu', N'0900000002', N'140 Lê Trọng Tấn, Q. Tân Phú, TP.HCM', N'Transfer', NULL, 0, 3650000);
+        DECLARE @o2 INT = SCOPE_IDENTITY();
+        INSERT INTO dbo.OrderItems (OrderId, ProductId, ProductName, Size, Color, UnitPrice, Quantity)
+        VALUES (@o2, @p2, N'Giày chạy bộ Adidas Ultraboost', N'41', N'Cam', 3200000, 1),
+               (@o2, @p4, N'Áo tập gym Puma Dry', N'40', N'Cam', 450000, 1);
+
+        INSERT INTO dbo.Orders (UserId, OrderDate, Status, ReceiverName, Phone, Address, PaymentMethod, CouponCode, DiscountAmount, Total)
+        VALUES (@custId, GETDATE(), N'Pending', N'Khách hàng mẫu', N'0900000002', N'140 Lê Trọng Tấn, Q. Tân Phú, TP.HCM', N'COD', NULL, 0, 1590000);
+        DECLARE @o3 INT = SCOPE_IDENTITY();
+        INSERT INTO dbo.OrderItems (OrderId, ProductId, ProductName, Size, Color, UnitPrice, Quantity)
+        VALUES (@o3, @p3, N'Vợt cầu lông Yonex Astrox', N'4U', N'Đen', 1590000, 1);
+    END
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Reviews)
+BEGIN
+    DECLARE @rvUser INT = (SELECT TOP 1 Id FROM dbo.Users WHERE Email = N'khach@sportshop.vn');
+    DECLARE @rvP1 INT = (SELECT TOP 1 Id FROM dbo.Products WHERE Code = N'SP001');
+    DECLARE @rvP2 INT = (SELECT TOP 1 Id FROM dbo.Products WHERE Code = N'SP002');
+    IF @rvUser IS NOT NULL AND @rvP1 IS NOT NULL
+    BEGIN
+        INSERT INTO dbo.Reviews (ProductId, UserId, Rating, Comment, CreatedAt, IsApproved) VALUES
+         (@rvP1, @rvUser, 5, N'Giày ôm chân, bám sân cỏ nhân tạo rất tốt, giao hàng nhanh!', DATEADD(DAY, -3, GETDATE()), 1),
+         (@rvP2, @rvUser, 5, N'Đệm Boost cực êm, chạy 10km không bị đau gót chân.', DATEADD(DAY, -1, GETDATE()), 1);
+    END
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Contacts)
+BEGIN
+    INSERT INTO dbo.Contacts (Name, Email, Message, CreatedAt, IsRead) VALUES
+     (N'Nguyễn Hoàng Nam', N'hoangnam@gmail.com', N'Shop tư vấn giúp mình chọn size giày Nike Mercurial cho chân dài 25.5cm nhé.', DATEADD(DAY, -1, GETDATE()), 0),
+     (N'Trần Thảo Vy', N'thaovy@gmail.com', N'Mình muốn đặt 10 bộ đồ tập gym cho câu lạc bộ, shop có ưu đãi không?', GETDATE(), 0);
+END
 GO
 
 /* ===================== 3. ẢNH SẢN PHẨM =====================

@@ -1,4 +1,4 @@
-﻿@model ShopTheThao.ViewModels.ProfileViewModel
+@model ShopTheThao.ViewModels.ProfileViewModel
 @{ ViewBag.Title = "Hồ sơ cá nhân"; }
 <link href="~/Content/css/auth.css" rel="stylesheet" />
 
@@ -10,7 +10,7 @@
                 @if (!string.IsNullOrEmpty(Model.AvatarUrl))
                 {<img class="avatar" src="@Model.AvatarUrl" alt="avatar" /> }
                 else
-                { <div class="avatar">@Model.FullName.Substring(0, 1).ToUpper()</div>}
+                { <div class="avatar">@(string.IsNullOrWhiteSpace(Model.FullName) ? "U" : Model.FullName.Trim().Substring(0, 1).ToUpper())</div>}
                 <div class="flex-grow-1 pt-3">
                     <h4 class="mb-0 fw-bold">@Model.FullName</h4>
                     <small class="text-muted">@Model.Email</small>

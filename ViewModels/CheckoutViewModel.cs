@@ -6,13 +6,18 @@ namespace ShopTheThao.ViewModels
 {
     public class CheckoutViewModel
     {
+        public CheckoutViewModel()
+        {
+            Items = new List<CartItem>();
+        }
+
         [Required(ErrorMessage = "Vui lòng nhập họ tên người nhận")]
         [StringLength(100)]
         [Display(Name = "Họ và tên người nhận")]
         public string ReceiverName { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
-        [RegularExpression(@"^(0|\+84)\d{9,10}$", ErrorMessage = "Số điện thoại không hợp lệ")]
+        [RegularExpression(@"^(0|\+84)\d{9}$", ErrorMessage = "Số điện thoại không hợp lệ")]
         [Display(Name = "Số điện thoại")]
         public string Phone { get; set; }
 

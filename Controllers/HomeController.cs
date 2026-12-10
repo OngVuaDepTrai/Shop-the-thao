@@ -13,13 +13,17 @@ namespace ShopTheThao.Controllers
 
         public ActionResult Index()
         {
-            var active = db.Products.Include(p => p.Category).Where(p => p.IsActive);
+            var active = db.Products
+                .Include(p => p.Category)
+                .Include(p => p.Brand)
+                .Where(p => p.IsActive);
             var vm = new HomeViewModel
             {
+                Banners = db.Banners.Where(b => b.IsActive).OrderBy(b => b.SortOrder).ThenBy(b => b.Id).ToList(),
                 Categories = db.Categories.Where(c => c.IsActive).ToList(),
                 NewProducts = active.OrderByDescending(p => p.CreatedAt).Take(8).ToList(),
                 BestSellers = active.OrderByDescending(p => p.SoldCount).Take(8).ToList(),
-                SaleProducts = active.Where(p => p.SalePrice != null)
+                SaleProducts = active.Where(p => p.SalePrice != null && p.SalePrice < p.Price)
                                      .OrderByDescending(p => p.CreatedAt).Take(8).ToList()
             };
             return View(vm);
@@ -47,11 +51,22 @@ namespace ShopTheThao.Controllers
                 return View();
             }
 
+            name = name.Trim();
+            email = email.Trim();
+            message = message.Trim();
+
+            // Cột Contacts.Name tối đa 100, Email tối đa 150
+            if (name.Length > 100 || email.Length > 150)
+            {
+                TempData["Error"] = "Họ tên tối đa 100 ký tự, email tối đa 150 ký tự.";
+                return View();
+            }
+
             var contact = new Contact
             {
-                Name = name.Trim(),
-                Email = email.Trim(),
-                Message = message.Trim(),
+                Name = name,
+                Email = email,
+                Message = message,
                 CreatedAt = DateTime.Now,
                 IsRead = false
             };
