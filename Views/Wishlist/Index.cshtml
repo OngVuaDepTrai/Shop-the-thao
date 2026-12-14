@@ -1,0 +1,44 @@
+﻿@model IEnumerable<ShopTheThao.Models.Wishlist>
+@using ShopTheThao.Helpers
+@{ ViewBag.Title = "Sản phẩm yêu thích"; }
+<link href="~/Content/css/cart.css" rel="stylesheet" />
+
+<div class="wrap py-4">
+    <h2 class="shop-title">Sản phẩm yêu thích</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="shop-box text-center py-5">Bạn chưa thích sản phẩm nào.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var w in Model)
+            {
+                var img = ProductImage.For(w.Product);
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="shop-box h-100 text-center">
+                        <a href="@Url.Action("Details", "Product", new { id = w.ProductId })">
+                            @if (!string.IsNullOrEmpty(img))
+                            {
+                                <img src="@img" class="img-fluid rounded mb-2" alt="@w.Product.Name" />
+                            }
+                            else
+                            {
+                                <div class="cart-thumb mx-auto mb-2" style="width:100%;height:140px"><i class="bi bi-trophy-fill"></i></div>
+                            }
+                        </a>
+                        <div class="fw-semibold">@w.Product.Name</div>
+                        <div class="price-now mb-2">@CartHelper.UnitPrice(w.Product).ToString("N0") ₫</div>
+                        <a href="@Url.Action("Details", "Product", new { id = w.ProductId })" class="btn btn-sm btn-orange">Chọn size / màu</a>
+                        @using (Html.BeginForm("Remove", "Wishlist", new { id = w.Id }, FormMethod.Post, new { @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Bỏ thích"><i class="bi bi-heart-break"></i></button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

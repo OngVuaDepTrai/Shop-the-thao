@@ -1,0 +1,156 @@
+﻿@using System.Linq
+@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.Brand>
+
+@{
+    ViewBag.Title = "Thương hiệu";
+
+    var brands = Model.Items;
+    string hasProducts = ViewBag.HasProducts;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(hasProducts);
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>Thương hiệu</h4>
+        <p class="subtitle mb-0">Quản lý các thương hiệu sản phẩm của cửa hàng.</p>
+    </div>
+
+    <a href="@Url.Action("Create", "Brands", new { area = "Admin" })"
+       class="btn-admin btn-admin-primary">
+
+        <i class="bi bi-plus-lg"></i>
+        <span>Thêm thương hiệu</span>
+    </a>
+
+</div>
+
+@Html.Partial("_AdminAlerts")
+
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("Index", "Brands", new { area = "Admin" })" class="row g-2 align-items-end">
+
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên thương hiệu..." />
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <label class="form-label" for="hasProducts">Sản phẩm</label>
+                <select id="hasProducts" name="hasProducts" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="yes" @(hasProducts == "yes" ? "selected" : "")>Đang có sản phẩm</option>
+                    <option value="no" @(hasProducts == "no" ? "selected" : "")>Chưa có sản phẩm</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("Index", "Brands", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="admin-card">
+
+    @if (brands.Count > 0)
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Thương hiệu</th>
+                        <th>Sản phẩm</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in brands)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+
+                                    @if (!string.IsNullOrWhiteSpace(item.LogoUrl))
+                                    {
+                                        <img class="admin-thumb"
+                                             src="@AdminUpload.ToUrl(item.LogoUrl)"
+                                             alt="@item.Name" />
+                                    }
+                                    else
+                                    {
+                                        <div class="admin-thumb-placeholder">
+                                            <i class="bi bi-award"></i>
+                                        </div>
+                                    }
+
+                                    <div>
+                                        <strong>@item.Name</strong>
+                                        <small class="d-block text-secondary">Mã #@item.Id</small>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="admin-count">@item.Products.Count sản phẩm</span>
+                            </td>
+
+                            <td>
+                                <div class="admin-actions">
+
+                                    <a href="@Url.Action("Edit", "Brands", new { area = "Admin", id = item.Id })"
+                                       class="btn-admin btn-admin-sm btn-admin-outline"
+                                       title="Sửa thương hiệu">
+
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    @using (Html.BeginForm("Delete", "Brands",
+                                        new { area = "Admin", id = item.Id },
+                                        FormMethod.Post,
+                                        new { @class = "m-0", onsubmit = "return confirm('Bạn có chắc muốn xóa thương hiệu này?');" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn-admin btn-admin-sm btn-admin-danger"
+                                                title="Xóa thương hiệu">
+
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="bi bi-award"></i>
+            <strong>@(hasFilter ? "Không tìm thấy thương hiệu phù hợp" : "Chưa có thương hiệu nào")</strong>
+            <span>@(hasFilter ? "Thử đổi từ khóa." : "Bấm \"Thêm thương hiệu\" để tạo thương hiệu đầu tiên.")</span>
+        </div>
+    }
+
+</div>
+
+@Html.Partial("_Pager", Model)

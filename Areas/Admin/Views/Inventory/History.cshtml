@@ -1,0 +1,138 @@
+﻿@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.PagedList<ShopTheThao.Models.InventoryLog>
+
+@{
+    ViewBag.Title = "Lịch sử kho";
+    var variant = ViewBag.Variant as ShopTheThao.Models.ProductVariant;
+    string type = ViewBag.Type;
+    var hasFilter = !string.IsNullOrEmpty(ViewBag.Q as string) || !string.IsNullOrEmpty(type)
+                    || !string.IsNullOrEmpty(ViewBag.From as string) || !string.IsNullOrEmpty(ViewBag.To as string)
+                    || variant != null;
+}
+
+<div class="admin-page-head">
+
+    <div>
+        <h4>Lịch sử nhập / xuất kho</h4>
+        <p class="subtitle mb-0">
+            @if (variant != null)
+            {
+                <span>Đang xem: <strong>@variant.Product.Name</strong> — @StockLevel.VariantText(variant) (tồn @variant.Stock)</span>
+            }
+            else
+            {
+                <span>Toàn bộ thay đổi tồn kho, mới nhất ở trên.</span>
+            }
+        </p>
+    </div>
+
+    <a href="@Url.Action("Index", "Inventory", new { area = "Admin" })" class="btn-admin btn-admin-outline">
+        <i class="bi bi-arrow-left"></i>
+        <span>Về kho hàng</span>
+    </a>
+
+</div>
+
+<div class="admin-card admin-filter">
+    <div class="admin-card-body">
+        <form method="get" action="@Url.Action("History", "Inventory", new { area = "Admin" })" class="row g-2 align-items-end">
+
+            @if (variant != null)
+            {
+                <input type="hidden" name="variantId" value="@variant.Id" />
+            }
+
+            <div class="col-12 col-lg-4">
+                <label class="form-label" for="q">Tìm kiếm</label>
+                <input type="search" id="q" name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên, mã SP, ghi chú..." />
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="type">Loại</label>
+                <select id="type" name="type" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="@StockLevel.TypeImport" @(type == StockLevel.TypeImport ? "selected" : "")>Nhập kho</option>
+                    <option value="@StockLevel.TypeExport" @(type == StockLevel.TypeExport ? "selected" : "")>Xuất kho</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="from">Từ ngày</label>
+                <input type="date" id="from" name="from" value="@ViewBag.From" class="form-control" />
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="to">Đến ngày</label>
+                <input type="date" id="to" name="to" value="@ViewBag.To" class="form-control" />
+            </div>
+
+            <div class="col-6 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-funnel"></i>
+                    <span>Lọc</span>
+                </button>
+                @if (hasFilter)
+                {
+                    <a href="@Url.Action("History", "Inventory", new { area = "Admin" })" class="btn-admin btn-admin-outline">Xóa lọc</a>
+                }
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="admin-card">
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Sản phẩm</th>
+                        <th>Biến thể</th>
+                        <th>Loại</th>
+                        <th>Số lượng</th>
+                        <th>Ghi chú</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.Items)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@log.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <strong>@log.ProductVariant.Product.Name</strong>
+                                <small class="d-block text-secondary">@log.ProductVariant.Product.Code</small>
+                            </td>
+                            <td>@StockLevel.VariantText(log.ProductVariant)</td>
+                            <td>
+                                <span class="admin-badge @(log.Change >= 0 ? "admin-badge-active" : "admin-badge-danger")">
+                                    @StockLevel.TypeLabel(log.Type)
+                                </span>
+                            </td>
+                            <td>
+                                <strong class="@(log.Change >= 0 ? "text-success" : "text-danger")">
+                                    @(log.Change > 0 ? "+" : "")@log.Change
+                                </strong>
+                            </td>
+                            <td>@(string.IsNullOrEmpty(log.Note) ? "—" : log.Note)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty">
+            <i class="bi bi-clock-history"></i>
+            <strong>Chưa có lịch sử phù hợp</strong>
+            <span>Mỗi lần nhập / xuất kho sẽ được ghi lại ở đây.</span>
+        </div>
+    }
+
+</div>
+
+@Html.Partial("_Pager", Model)

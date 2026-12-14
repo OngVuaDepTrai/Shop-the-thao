@@ -1,0 +1,273 @@
+﻿@using System.Linq
+@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.ProductFormViewModel
+
+@{
+    var isEdit = Model.Id > 0;
+    var action = isEdit ? "Edit" : "Create";
+
+    // Lỗi của từng dòng biến thể (Variants[x].Stock ...)
+    var variantErrors = ViewData.ModelState
+        .Where(kv => kv.Key.StartsWith("Variants", StringComparison.OrdinalIgnoreCase))
+        .SelectMany(kv => kv.Value.Errors)
+        .Select(e => string.IsNullOrEmpty(e.ErrorMessage) ? "Dữ liệu biến thể không hợp lệ" : e.ErrorMessage)
+        .Distinct()
+        .ToList();
+}
+
+@using (Html.BeginForm(action, "Products",
+    new { area = "Admin" },
+    FormMethod.Post,
+    new { @class = "admin-form", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+    <div class="row g-4">
+
+        <!-- CỘT TRÁI: thông tin chính -->
+        <div class="col-12 col-xl-8">
+
+            <div class="admin-card">
+                <div class="admin-card-body">
+                    <h6 class="admin-section-title">Thông tin sản phẩm</h6>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="Code">Mã sản phẩm <span class="required-mark">*</span></label>
+                            @Html.TextBoxFor(m => m.Code, new { @class = "form-control text-uppercase", placeholder = "SP005", maxlength = "20" })
+                            <span class="form-hint">Ảnh được lưu theo mã: SP005.jpg, SP005-1.jpg...</span>
+                            @Html.ValidationMessageFor(m => m.Code, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label" for="Name">Tên sản phẩm <span class="required-mark">*</span></label>
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "Ví dụ: Giày chạy bộ Nike Pegasus", maxlength = "200" })
+                            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="CategoryId">Danh mục <span class="required-mark">*</span></label>
+                            @Html.DropDownListFor(m => m.CategoryId, (SelectList)ViewBag.CategoryList, "-- Chọn danh mục --", new { @class = "form-select" })
+                            @Html.ValidationMessageFor(m => m.CategoryId, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="BrandId">Thương hiệu</label>
+                            @Html.DropDownListFor(m => m.BrandId, (SelectList)ViewBag.BrandList, "-- Không có --", new { @class = "form-select" })
+                            @Html.ValidationMessageFor(m => m.BrandId, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="Price">Giá bán (₫) <span class="required-mark">*</span></label>
+                            @Html.TextBoxFor(m => m.Price, "{0:0}", new { @class = "form-control", type = "number", min = "0", step = "1000", placeholder = "2500000" })
+                            @Html.ValidationMessageFor(m => m.Price, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="SalePrice">Giá khuyến mãi (₫)</label>
+                            @Html.TextBoxFor(m => m.SalePrice, "{0:0}", new { @class = "form-control", type = "number", min = "0", step = "1000", placeholder = "Bỏ trống nếu không giảm giá" })
+                            <span class="form-hint">Phải nhỏ hơn giá bán. Bỏ trống hoặc 0 = không khuyến mãi.</span>
+                            @Html.ValidationMessageFor(m => m.SalePrice, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="Slug">Slug</label>
+                            @Html.TextBoxFor(m => m.Slug, new { @class = "form-control", placeholder = "giay-chay-bo-nike-pegasus", maxlength = "200" })
+                            <span class="form-hint">Bỏ trống để hệ thống tự tạo từ tên sản phẩm.</span>
+                            @Html.ValidationMessageFor(m => m.Slug, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="Description">Mô tả</label>
+                            @Html.TextAreaFor(m => m.Description, 5, 0, new { @class = "form-control", placeholder = "Chất liệu, công nghệ, hướng dẫn chọn size..." })
+                        </div>
+
+                        <div class="col-12 d-flex flex-wrap gap-4">
+                            <div class="form-check">
+                                @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+                                <label class="form-check-label" for="IsActive">Hiển thị trên cửa hàng</label>
+                            </div>
+                            <div class="form-check">
+                                @Html.CheckBoxFor(m => m.IsFeatured, new { @class = "form-check-input" })
+                                <label class="form-check-label" for="IsFeatured">Sản phẩm nổi bật</label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIẾN THỂ -->
+            <div class="admin-card mt-4">
+                <div class="admin-card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="admin-section-title mb-0">Biến thể (size / màu)</h6>
+                        <button type="button" class="btn-admin btn-admin-sm btn-admin-outline" id="addVariant">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Thêm biến thể</span>
+                        </button>
+                    </div>
+
+                    @if (variantErrors.Count > 0)
+                    {
+                        <div class="admin-alert admin-alert-danger">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>@string.Join(". ", variantErrors)</span>
+                        </div>
+                    }
+
+                    <div class="admin-table-wrap">
+                        <table class="admin-table admin-variant-table">
+                            <thead>
+                                <tr>
+                                    <th>Size</th>
+                                    <th>Màu</th>
+                                    <th style="width:160px">Tồn kho</th>
+                                    <th class="text-end" style="width:60px"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="variantRows">
+                                @for (var i = 0; i < Model.Variants.Count; i++)
+                                {
+                                    var v = Model.Variants[i];
+                                    var key = "r" + i;
+                                    <tr>
+                                        <td>
+                                            <input type="hidden" name="Variants.Index" value="@key" />
+                                            <input type="hidden" name="Variants[@key].Id" value="@v.Id" />
+                                            <input type="text" name="Variants[@key].Size" value="@v.Size" class="form-control form-control-sm" placeholder="40, M, 4U..." maxlength="20" />
+                                        </td>
+                                        <td>
+                                            <input type="text" name="Variants[@key].Color" value="@v.Color" class="form-control form-control-sm" placeholder="Đen, Cam..." maxlength="30" />
+                                        </td>
+                                        <td>
+                                            @if (v.Id > 0)
+                                            {
+                                                <input type="hidden" name="Variants[@key].Stock" value="@v.Stock" />
+                                                <span class="admin-badge @StockLevel.BadgeClass(v.Stock)">@v.Stock</span>
+                                                <a class="ms-1 small" href="@Url.Action("Import", "Inventory", new { area = "Admin", variantId = v.Id })">Nhập kho</a>
+                                            }
+                                            else
+                                            {
+                                                <input type="number" name="Variants[@key].Stock" value="@v.Stock" class="form-control form-control-sm" min="0" max="100000" />
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn-admin btn-admin-sm btn-admin-danger js-remove-variant" title="Xóa biến thể"
+                                                    data-existing="@(v.Id > 0 ? "1" : "0")">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <span class="form-hint">
+                        Tồn kho chỉ nhập ở biến thể mới (tồn đầu kỳ). Biến thể đã có thì thay đổi số lượng ở trang <strong>Kho hàng</strong> để giữ lịch sử.
+                        Xóa biến thể cũ sẽ xóa luôn lịch sử kho và giỏ hàng chứa biến thể đó.
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CỘT PHẢI: ảnh -->
+        <div class="col-12 col-xl-4">
+            <div class="admin-card">
+                <div class="admin-card-body">
+                    <h6 class="admin-section-title">Ảnh sản phẩm</h6>
+
+                    @if (isEdit && Model.CurrentImages.Count > 0)
+                    {
+                        <div class="admin-gallery mb-3">
+                            @foreach (var f in Model.CurrentImages)
+                            {
+                                <div class="admin-gallery-item">
+                                    <img src="@AdminUpload.ProductFileUrl(f)" alt="@f" />
+                                    <div class="admin-gallery-meta">
+                                        <small>@f</small>
+                                        <button type="submit" form="deleteImageForm" name="fileName" value="@f"
+                                                class="btn-admin btn-admin-sm btn-admin-danger"
+                                                title="Xóa ảnh"
+                                                onclick="return confirm('Xóa ảnh @f?');">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else if (isEdit)
+                    {
+                        <p class="text-secondary small">Sản phẩm chưa có ảnh trong thư mục Content/images/products.</p>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label" for="MainImage">Ảnh chính</label>
+                        <input type="file" id="MainImage" name="MainImage" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                        <span class="form-hint">Lưu thành <strong>@(string.IsNullOrEmpty(Model.Code) ? "MÃ" : Model.Code).jpg</strong>, ghi đè ảnh chính cũ. Tối đa 2MB.</span>
+                        @Html.ValidationMessageFor(m => m.MainImage, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="GalleryImages">Ảnh phụ (chọn nhiều)</label>
+                        <input type="file" id="GalleryImages" name="GalleryImages" class="form-control" accept=".jpg,.jpeg,.png,.webp" multiple />
+                        <span class="form-hint">Lưu thành MÃ-1, MÃ-2... tối đa 8 ảnh phụ.</span>
+                        @Html.ValidationMessage("GalleryImages", "", new { @class = "text-danger" })
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="ImageUrl">Hoặc đường dẫn ảnh ngoài</label>
+                        @Html.TextBoxFor(m => m.ImageUrl, new { @class = "form-control", placeholder = "https://..." })
+                        <span class="form-hint">Không bắt buộc. Nếu nhập, cửa hàng sẽ ưu tiên ảnh này thay cho file theo mã.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <button type="submit" class="btn-admin btn-admin-primary">
+            <i class="bi bi-check-lg"></i>
+            <span>@(isEdit ? "Lưu thay đổi" : "Lưu sản phẩm")</span>
+        </button>
+
+        <a href="@Url.Action("Index", "Products", new { area = "Admin" })" class="btn-admin btn-admin-outline">Hủy</a>
+    </div>
+}
+
+@if (isEdit)
+{
+    // Form riêng để xóa ảnh (nút xóa ở trên trỏ tới form này bằng thuộc tính form=)
+    using (Html.BeginForm("DeleteImage", "Products", new { area = "Admin", id = Model.Id }, FormMethod.Post, new { id = "deleteImageForm", @class = "d-none" }))
+    {
+        @Html.AntiForgeryToken()
+    }
+}
+
+<template id="variantTemplate">
+    <tr>
+        <td>
+            <input type="hidden" name="Variants.Index" value="__key__" />
+            <input type="hidden" name="Variants[__key__].Id" value="0" />
+            <input type="text" name="Variants[__key__].Size" class="form-control form-control-sm" placeholder="40, M, 4U..." maxlength="20" />
+        </td>
+        <td>
+            <input type="text" name="Variants[__key__].Color" class="form-control form-control-sm" placeholder="Đen, Cam..." maxlength="30" />
+        </td>
+        <td>
+            <input type="number" name="Variants[__key__].Stock" value="0" class="form-control form-control-sm" min="0" max="100000" />
+        </td>
+        <td class="text-end">
+            <button type="button" class="btn-admin btn-admin-sm btn-admin-danger js-remove-variant" title="Xóa biến thể" data-existing="0">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </td>
+    </tr>
+</template>

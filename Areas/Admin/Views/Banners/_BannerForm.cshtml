@@ -1,0 +1,94 @@
+﻿@using ShopTheThao.Helpers
+@model ShopTheThao.ViewModels.BannerFormViewModel
+
+@{
+    var isEdit = Model.Id > 0;
+}
+
+<div class="admin-card">
+    <div class="admin-card-body">
+
+        @using (Html.BeginForm(isEdit ? "Edit" : "Create", "Banners",
+            new { area = "Admin" }, FormMethod.Post,
+            new { @class = "admin-form", enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Id)
+            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+            <div class="row g-4">
+
+                <div class="col-12 col-lg-7">
+                    <div class="row g-3">
+
+                        <div class="col-12">
+                            <label class="form-label" for="Title">Tiêu đề</label>
+                            @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "Ví dụ: Trang bị cho mọi buổi tập", maxlength = "200" })
+                            <span class="form-hint">Hiển thị trên ảnh slider (nếu giao diện trang chủ có dùng).</span>
+                            @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="ImageFile">Ảnh banner @if (!isEdit) {<span class="required-mark">*</span>}</label>
+                            <input type="file" id="ImageFile" name="ImageFile" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                            <span class="form-hint">Nên dùng ảnh ngang khoảng 1920×700, tối đa 2MB. Lưu vào Content/images/banners.</span>
+                            @Html.ValidationMessageFor(m => m.ImageFile, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="ImageUrl">Hoặc đường dẫn ảnh</label>
+                            @Html.TextBoxFor(m => m.ImageUrl, new { @class = "form-control", placeholder = "~/Content/images/banners/... hoặc https://..." })
+                            <span class="form-hint">Nếu chọn file ở trên thì đường dẫn này sẽ được thay bằng file mới.</span>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label" for="Link">Liên kết khi bấm</label>
+                            @Html.TextBoxFor(m => m.Link, new { @class = "form-control", placeholder = "/Product?categoryId=1", maxlength = "500" })
+                            @Html.ValidationMessageFor(m => m.Link, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="SortOrder">Thứ tự</label>
+                            @Html.TextBoxFor(m => m.SortOrder, new { @class = "form-control", type = "number", min = "0", max = "1000" })
+                            <span class="form-hint">Số nhỏ hiện trước.</span>
+                            @Html.ValidationMessageFor(m => m.SortOrder, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+                                <label class="form-check-label" for="IsActive">Hiển thị trên trang chủ</label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <label class="form-label">Xem trước</label>
+                    <div class="admin-banner-preview">
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <img id="bannerPreview" src="@AdminUpload.ToUrl(Model.ImageUrl)" alt="Banner" />
+                        }
+                        else
+                        {
+                            <img id="bannerPreview" src="" alt="" class="d-none" />
+                            <span id="bannerPreviewEmpty"><i class="bi bi-image"></i> Chưa có ảnh</span>
+                        }
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <i class="bi bi-check-lg"></i>
+                    <span>@(isEdit ? "Lưu thay đổi" : "Lưu banner")</span>
+                </button>
+                <a href="@Url.Action("Index", "Banners", new { area = "Admin" })" class="btn-admin btn-admin-outline">Hủy</a>
+            </div>
+        }
+
+    </div>
+</div>
