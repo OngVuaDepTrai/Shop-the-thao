@@ -89,18 +89,81 @@ namespace ShopTheThao.Controllers
         [HttpGet, AllowAnonymous]
         public ActionResult ForgotPassword() => View();
 
-        // Không có máy chủ email nên xác minh bằng Email + SĐT đã đăng ký
         [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
         public ActionResult ForgotPassword(ForgotPasswordViewModel m)
         {
             if (!ModelState.IsValid) return View(m);
             var email = m.Email.Trim().ToLower();
-            var user = db.Users.FirstOrDefault(u => u.Email == email && u.Phone == m.Phone);
+            var user = db.Users.FirstOrDefault(u => u.Email == email);
             if (user == null)
             {
-                ModelState.AddModelError("", "Email và số điện thoại không khớp với tài khoản nào");
+                ModelState.AddModelError("Email", "Không tìm thấy tài khoản nào đăng ký với email này");
                 return View(m);
             }
+            if (!user.IsActive)
+            {
+                ModelState.AddModelError("", "Tài khoản đã bị khóa, vui lòng liên hệ cửa hàng");
+                return View(m);
+            }
+
+            var token = PasswordResetHelper.CreateToken(db, user, 15);
+            var scheme = Request?.Url?.Scheme ?? "https";
+            var resetUrl = Url.Action("ResetPassword", "Account", new { email = user.Email, token }, scheme);
+
+            try
+            {
+                EmailHelper.SendPasswordResetEmail(user.Email, user.FullName, token, resetUrl);
+            }
+            catch (InvalidOperationException ex)
+            {
+                PasswordResetHelper.InvalidateActiveTokens(db, user.Id);
+                ModelState.AddModelError("", ex.Message);
+                return View(m);
+            }
+            catch (Exception ex)
+            {
+                PasswordResetHelper.InvalidateActiveTokens(db, user.Id);
+                ModelState.AddModelError("", "Không thể gửi email xác nhận. Vui lòng kiểm tra cấu hình Gmail SMTP trong Web.config (" + ex.Message + ").");
+                return View(m);
+            }
+
+            TempData["Success"] = "Mã token đã được gửi đến " + user.Email + ". Vui lòng kiểm tra hộp thư (kể cả mục Spam) và nhập mã bên dưới.";
+            return RedirectToAction("ResetPassword", new { email = user.Email });
+        }
+
+        [HttpGet, AllowAnonymous]
+        public ActionResult ResetPassword(string email, string token)
+        {
+            return View(new ResetPasswordViewModel
+            {
+                Email = email,
+                Token = token
+            });
+        }
+
+        [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
+        public ActionResult ResetPassword(ResetPasswordViewModel m)
+        {
+            if (!ModelState.IsValid) return View(m);
+            var email = m.Email.Trim().ToLower();
+            var user = db.Users.FirstOrDefault(u => u.Email == email);
+            if (user == null)
+            {
+                ModelState.AddModelError("Email", "Không tìm thấy tài khoản nào đăng ký với email này");
+                return View(m);
+            }
+            if (!user.IsActive)
+            {
+                ModelState.AddModelError("", "Tài khoản đã bị khóa, vui lòng liên hệ cửa hàng");
+                return View(m);
+            }
+
+            if (!PasswordResetHelper.VerifyAndConsumeToken(db, user, m.Token, out string errorMessage))
+            {
+                ModelState.AddModelError("Token", errorMessage);
+                return View(m);
+            }
+
             user.PasswordHash = hasher.HashPassword(m.NewPassword);
             db.SaveChanges();
             TempData["Success"] = "Đặt lại mật khẩu thành công, hãy đăng nhập lại.";

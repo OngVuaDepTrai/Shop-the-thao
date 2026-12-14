@@ -45,10 +45,17 @@ namespace ShopTheThao.ViewModels
         [Required(ErrorMessage = "Vui lòng nhập email")]
         [EmailAddress(ErrorMessage = "Email không hợp lệ")]
         public string Email { get; set; }
+    }
 
-        [Required(ErrorMessage = "Vui lòng nhập số điện thoại đã đăng ký")]
-        [RegularExpression(@"^0\d{9}$", ErrorMessage = "Số điện thoại gồm 10 số, bắt đầu bằng 0")]
-        public string Phone { get; set; }
+    public class ResetPasswordViewModel
+    {
+        [Required(ErrorMessage = "Vui lòng nhập email")]
+        [EmailAddress(ErrorMessage = "Email không hợp lệ")]
+        public string Email { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng nhập mã token đã gửi tới email")]
+        [StringLength(20, ErrorMessage = "Mã token không hợp lệ")]
+        public string Token { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập mật khẩu mới")]
         [StringLength(100, MinimumLength = 6, ErrorMessage = "Mật khẩu tối thiểu 6 ký tự")]

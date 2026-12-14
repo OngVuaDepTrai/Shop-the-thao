@@ -209,6 +209,20 @@ CREATE TABLE dbo.Banners (
 );
 GO
 
+IF OBJECT_ID(N'dbo.PasswordResetTokens', N'U') IS NULL
+CREATE TABLE dbo.PasswordResetTokens (
+    Id           INT IDENTITY(1,1) PRIMARY KEY,
+    UserId       INT NOT NULL,
+    Email        NVARCHAR(150) NOT NULL,
+    TokenHash    NVARCHAR(128) NOT NULL,
+    ExpiresAt    DATETIME NOT NULL,
+    AttemptCount INT NOT NULL DEFAULT 0,
+    IsUsed       BIT NOT NULL DEFAULT 0,
+    CreatedAt    DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_PasswordResetTokens_Users FOREIGN KEY (UserId) REFERENCES dbo.Users(Id)
+);
+GO
+
 /* ===================== 2. DỮ LIỆU MẪU ===================== */
 
 -- Tài khoản (mật khẩu đã mã hoá theo ASP.NET Identity PasswordHasher)

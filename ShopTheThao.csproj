@@ -164,6 +164,8 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Helpers\AuthHelper.cs" />
+    <Compile Include="Helpers\EmailHelper.cs" />
+    <Compile Include="Helpers\PasswordResetHelper.cs" />
     <Compile Include="Helpers\ProductImage.cs" />
     <Compile Include="Models\Banner.cs">
       <DependentUpon>ShopTheThaoModel.tt</DependentUpon>
@@ -355,6 +357,7 @@
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
     <Content Include="Views\Account\ForgotPassword.cshtml" />
+    <Content Include="Views\Account\ResetPassword.cshtml" />
     <Content Include="Views\Profile\Index.cshtml" />
     <Content Include="Views\Shared\_ProductCard.cshtml" />
   </ItemGroup>
